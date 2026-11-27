@@ -29797,3 +29797,256 @@ document.addEventListener('pointermove', (e) => { const g = window.game; if (!do
 document.addEventListener('pointerup', () => { down = false; }, true);
 document.addEventListener('keydown', (e) => { const g = window.game; if (!g || g.id !== 'horde' || g.state !== 'play') return; if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); g.tx = Math.max(-0.85, g.tx - 0.25); } if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); g.tx = Math.min(0.85, g.tx + 0.25); } });
 })();
+
+window.SG_BUILD = 91;
+
+(function tdyCss() { const s = document.createElement('style'); s.textContent = `
+.tdy-card{border-radius:20px;padding:12px;background:radial-gradient(120% 120% at 0% 0%,rgba(34,211,238,.16),transparent 55%),radial-gradient(120% 120% at 100% 100%,rgba(255,45,149,.12),transparent 55%),rgba(11,15,36,.92);border:1px solid rgba(34,211,238,.45);box-shadow:0 0 22px -10px rgba(34,211,238,.7)}
+.tdy-head{display:flex;align-items:center;gap:8px}
+.tdy-head h3{flex:1;min-width:0;font-size:14px;font-weight:900;color:#fff;line-height:1.15}
+.tdy-head h3 small{display:block;font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:.02em}
+.tdy-cnt{display:flex;gap:5px;flex-shrink:0}
+.tdy-cnt span{font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.tdy-cnt span.hot{color:#0b0f24;background:linear-gradient(90deg,#22d3ee,#a855f7);border-color:transparent}
+.tdy-tabs{display:flex;gap:6px;margin:10px 0 2px}
+.tdy-tabs button{flex:1;padding:7px 8px;border-radius:12px;font-size:11px;font-weight:900;background:rgba(255,255,255,.05);color:#cbd5e1;border:1px solid rgba(255,255,255,.1)}
+.tdy-tabs button.on{color:#0b0f24;background:#22d3ee;border-color:transparent}
+.tdy-sec{font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:10px 2px 4px}
+.tdy-sec.late{color:#ff2d95}
+.tdy-row{display:flex;align-items:center;gap:9px;padding:9px 10px;margin-top:6px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--c,#22d3ee);cursor:pointer}
+.tdy-row:active{transform:scale(.99)}
+.tdy-row .tm{width:44px;flex-shrink:0;text-align:center;font-size:11px;font-weight:900;color:#fff;line-height:1.1}
+.tdy-row .tm small{display:block;font-size:8px;font-weight:800;color:#94a3b8}
+.tdy-row .who{flex:1;min-width:0}
+.tdy-row .who p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdy-more{width:100%;margin-top:8px;padding:8px;border-radius:12px;font-size:11px;font-weight:900;color:#22d3ee;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3)}
+.tdy-foot{display:flex;gap:6px;margin-top:8px}
+.tdy-foot button{flex:1;padding:8px 6px;border-radius:12px;font-size:10px;font-weight:900;color:#e2e8f0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.tdy-empty{text-align:center;padding:10px 4px 4px;font-size:11px;color:#94a3b8}
+.tdy-empty b{color:#fff}`; document.head.appendChild(s); })();
+
+window.tdyTime = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+/* the matches that matter TODAY.
+who 'me'  → my matches in every running competition (anywhere)
+who 's:ID'→ every match of that squad's running competitions
+who 'all' → every match of the competitions I play in (all players)
+kinds: late (not played, day already gone) · today (day = today, played or not) · ready (no day set, both players known, not played) */
+window.tdyItems = function(who) {
+const today = window.dayStartOf(Date.now()), out = [];
+if (!window.isSignedIn || !window.isSignedIn()) { if (who === 'me' || who === 'all') return out; }
+const me = window.isSignedIn() ? window.me() : '';
+let ts = (window.tournamentsList || []).filter(t => t && t.status !== 'finished' && !t.deleted && !(window.mlRegHidden && window.mlRegHidden(t)));
+if (who === 'me' || who === 'all') ts = ts.filter(t => (t.players || []).some(p => window.tagEq(p, me)));
+else if (String(who).startsWith('s:')) ts = ts.filter(t => t.squadId === String(who).slice(2));
+ts.forEach(t => (t.matches || []).forEach(m => {
+if (!window.fxReal(m) || m.p1 === '__BYE__' || m.p2 === '__BYE__') return;
+const mine = !!me && (window.tagEq(m.p1, me) || window.tagEq(m.p2, me));
+if (who === 'me' && !mine) return;
+const d = window.matchDate(t, m), played = window.isPlayedM(m);
+let k = null;
+if (d === today) k = 'today';
+else if (!played && d !== null && d < today) k = 'late';
+else if (!played && d === null && (mine || who !== 'me')) k = 'ready';
+if (!k) return;
+if (k === 'late' && !mine && who !== 's:' + t.squadId) return;
+out.push({ t, m, d, k, mine, played, at: window.fxTime(t, m) });
+}));
+const rank = { late: 0, today: 1, ready: 2 };
+return out.sort((a, b) => (a.played - b.played) || rank[a.k] - rank[b.k] || (a.at || 9e15) - (b.at || 9e15) || (b.mine - a.mine) || String(a.m.id).localeCompare(String(b.m.id)));
+};
+window.tdyRow = function(x, opts) {
+const { t, m } = x, c = window.fxComp(t), me = window.me(), solo = opts && opts.solo && x.mine;
+const time = x.at ? window.tdyTime(x.at) : x.k === 'late' ? window.fmtDay(x.d, { day: 'numeric', month: 'short' }) : x.k === 'ready' ? 'any<small>day</small>' : 'any<small>time</small>';
+const nm = (p) => `<b class="${window.tagEq(p, me) ? 'text-cyan-300' : 'text-white'}">${escapeHTML(window.dnText(p))}</b>`;
+const who = solo ? `<span class="text-gray-500">${window.tagEq(m.p1, me) ? 'vs' : 'at'}</span> ${nm(window.tagEq(m.p1, me) ? m.p2 : m.p1)}` : `${x.mine ? '⭐ ' : ''}${nm(m.p1)} <span class="text-gray-500">vs</span> ${nm(m.p2)}`;
+return `<div class="tdy-row" data-tdyrow="${escapeHTML(t.id)}:${escapeHTML(m.id)}" style="--c:${c.c}" onclick="event.stopPropagation(); window.fxOpenMatch('${t.id}','${escapeHTML(m.id)}')">
+<div class="tm">${time}</div>
+<div class="who"><p class="text-xs">${who}</p><p class="mt-1">${window.fxChip(t)} <span class="text-[9px] text-gray-400">${escapeHTML(m.stage || ('Round ' + (m.round || 1)))}</span></p></div>
+${window.fxStatus(t, m)}</div>`;
+};
+/* the card. o = { where: 'home'|'squad'|'tourn'|'panel', sq: squadId, max: rows before "show all" } */
+window._tdyTab = window._tdyTab || {};
+window.tdyCardHtml = function(o) {
+o = o || {}; const where = o.where || 'panel', signed = window.isSignedIn && window.isSignedIn();
+const tabs = [];
+if (signed) tabs.push(['me', '⭐ My matches']);
+if (o.sq) tabs.push(['s:' + o.sq, '👥 Whole squad']);
+else if (signed && where !== 'home') tabs.push(['all', '🌍 Everyone']);
+if (!tabs.length) return '';
+const key = where + (o.sq || ''); let tab = window._tdyTab[key];
+if (!tabs.some(x => x[0] === tab)) tab = tabs[0][0];
+const L = window.tdyItems(tab), mineToday = signed ? window.tdyItems('me') : [];
+const solo = tab === 'me', todo = L.filter(x => !x.played), done = L.filter(x => x.played);
+const tdyDate = window.fmtDay(Date.now(), { weekday: 'long', day: 'numeric', month: 'short' });
+const max = o.max || 99;
+const sec = (title, list, cls) => list.length ? `<p class="tdy-sec ${cls || ''}">${title}</p>${list.map(x => window.tdyRow(x, { solo })).join('')}` : '';
+let shown = 0; const cut = (list) => { const r = list.slice(0, Math.max(0, max - shown)); shown += r.length; return r; };
+const late = cut(todo.filter(x => x.k === 'late')), now = cut(todo.filter(x => x.k === 'today')), ready = cut(todo.filter(x => x.k === 'ready')), fin = cut(done);
+const hidden = L.length - shown;
+let body = sec('⏰ Late · play these first', late, 'late') + sec('🔥 To play today', now) + sec('🕓 Ready to play · no set day', ready) + sec('✅ Done today', fin);
+if (!L.length) {
+const next = signed ? window.mySchedTodo().find(x => x.d !== null && x.d > window.dayStartOf(Date.now())) : null;
+body = `<div class="tdy-empty">${tab === 'me' ? '🎉 <b>No match for you today.</b>' : '😴 <b>No matches today.</b>'}${next && tab === 'me' ? `<br>Next: ${window.fxChip(next.t)} vs <b>${escapeHTML(window.dnText(window.tagEq(next.m.p1, window.me()) ? next.m.p2 : next.m.p1))}</b> · ${escapeHTML(window.mySchedWhen(next))}` : ''}</div>`;
+}
+const cnt = [todo.length ? `<span class="hot">${todo.length} to play</span>` : '', done.length ? `<span>✅ ${done.length}</span>` : ''].join('');
+const kinds = [...new Set(L.map(x => window.fxComp(x.t).k))].map(k => window.FX_KINDS[k].ico).join(' ');
+return `<div class="tdy-card" data-tdycard="${escapeHTML(where)}" data-tdysq="${escapeHTML(o.sq || '')}" data-tdymax="${o.max || ''}">
+<div class="tdy-head"><span class="text-xl">🔥</span><h3>Today's matches${kinds ? ' · ' + kinds : ''}<small>${escapeHTML(tdyDate)} · every competition together</small></h3><div class="tdy-cnt">${cnt}</div></div>
+${tabs.length > 1 ? `<div class="tdy-tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" onclick="event.stopPropagation(); window.tdySetTab('${escapeHTML(key)}','${escapeHTML(k)}')">${l}${k === 'me' && mineToday.length ? ` (${mineToday.length})` : ''}</button>`).join('')}</div>` : ''}
+${body}
+${hidden > 0 ? `<button class="tdy-more" onclick="event.stopPropagation(); window.openToday(${o.sq ? `'${escapeHTML(o.sq)}'` : ''})">Show all ${L.length} matches ›</button>` : ''}
+${signed ? `<div class="tdy-foot"><button onclick="event.stopPropagation(); window.openMySchedule()">🗓️ My full schedule</button>${o.sq ? `<button onclick="event.stopPropagation(); window.fxOpenSquadBoard()">📅 Squad fixtures</button>` : ''}</div>` : ''}</div>`;
+};
+window.tdySetTab = function(key, tab) { window._tdyTab[key] = tab; window.tdyRefresh(); };
+window.openToday = function(sq) {
+const s = sq || (window.activeSquadDetails && window.navIsOpen && window.navIsOpen('squadDetailsModal') ? window.activeSquadDetails.id : '');
+window.openPanel('🔥 Today\'s matches', window.tdyCardHtml({ where: 'panel', sq: s || '' }));
+};
+/* redraw every card on screen (new results come in through the listeners) */
+window.tdyRefresh = function() {
+try {
+document.querySelectorAll('[data-tdycard]').forEach(el => {
+const h = window.tdyCardHtml({ where: el.getAttribute('data-tdycard'), sq: el.getAttribute('data-tdysq') || '', max: +el.getAttribute('data-tdymax') || 0 });
+if (!h) { el.remove(); return; }
+const d = document.createElement('div'); d.innerHTML = h; const n = d.firstElementChild;
+if (n && n.outerHTML !== el.outerHTML) el.replaceWith(n);
+});
+window.tdySquadBar && window.tdySquadBar();
+} catch (e) { console.warn('tdyRefresh', e); }
+};
+window.tdyHasAny = (who) => window.tdyItems(who).length > 0;
+
+window.ffBanner = (function(b) {
+return function(...a) {
+const r = b.apply(this, a);
+try {
+const feed = document.getElementById('fypFeedContainer'); if (!feed) return r;
+document.getElementById('mySchedHome')?.remove();
+let el = document.getElementById('todayHome');
+const signed = window.isSignedIn && window.isSignedIn(), any = signed && (window.tdyHasAny('me') || window.mySchedTodo().length);
+if (!any) { el && el.remove(); return r; }
+const html = `<div id="todayHome">${window.tdyCardHtml({ where: 'home', max: 4 })}</div>`;
+if (el) { if (el.outerHTML !== html) el.outerHTML = html; }
+else { const anchor = document.getElementById('ffBanner'); anchor ? anchor.insertAdjacentHTML('afterend', html) : feed.insertAdjacentHTML('beforebegin', html); }
+} catch (e) { console.warn(e); }
+return r;
+};
+})(window.ffBanner);
+
+window.tdySquadBar = function() {
+const sq = window.activeSquadDetails, box = document.getElementById('squadRoomMsgsBox'); if (!sq || !box) return;
+let bar = document.getElementById('squadFxBar');
+const room = window.activeSquadSubRoom;
+const mine = window.tdyItems('me'), squad = window.tdyItems('s:' + sq.id).filter(x => x.k === 'today');
+if (['Members', 'Matchmaking', 'Tournaments'].includes(room) || (!mine.length && !squad.length)) { bar && bar.remove(); return; }
+const todo = mine.filter(x => !x.played), nx = todo[0], done = squad.filter(x => x.played).length;
+const line2 = nx ? `⭐ ${window.fxComp(nx.t).ico} You ${nx.k === 'late' ? 'still have to play' : 'play'} ${escapeHTML(window.dnText(window.tagEq(nx.m.p1, window.me()) ? nx.m.p2 : nx.m.p1))}${nx.at ? ' at ' + window.tdyTime(nx.at) : nx.k === 'late' ? ' (late!)' : ' today'}${todo.length > 1 ? ` · +${todo.length - 1} more` : ''}`
+: mine.length ? `✅ Your matches today are done${squad.length ? ' · tap for the squad results' : ''}` : squad.length ? 'Tap to see who plays who and the results' : '';
+const html = `<button id="squadFxBar" data-tdybar onclick="window.openToday('${escapeHTML(sq.id)}')" class="w-full shrink-0 flex items-center gap-2 px-3 py-2 text-left" style="background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(168,85,247,.16),rgba(255,45,149,.12));border-bottom:1px solid rgba(168,85,247,.35)">
+<span class="text-sm">🔥</span><span class="flex-1 min-w-0"><span class="block text-[11px] font-black text-white truncate">Today's matches${mine.length ? ` · you: ${mine.length}` : ''}${squad.length ? ` · squad: ${done}/${squad.length} played` : ''}</span>
+<span class="block text-[10px] font-bold ${nx ? 'text-cyan-300' : 'text-gray-400'} truncate">${line2}</span></span><span class="text-gray-400 text-xs">›</span></button>`;
+if (bar) { if (bar.outerHTML !== html) bar.outerHTML = html; } else box.insertAdjacentHTML('beforebegin', html);
+};
+window.renderSquadChannel = (function(b) { return function(...a) { const r = b.apply(this, a); try { window.tdySquadBar(); window.tdyWatchSquad(); } catch (e) {} return r; }; })(window.renderSquadChannel);
+window.renderSquadTournaments = (function(b) {
+return function(...a) {
+const box0 = document.getElementById('squadRoomMsgsBox'), sy = box0 ? box0.scrollTop : 0;
+/* Events opens on the competition where I play next (it used to open on the newest one, often a cup I'm not in) */
+try {
+const sq0 = window.activeSquadDetails;
+if (sq0 && (!window.activeTournament || window.activeTournament.squadId !== sq0.id) && window.isSignedIn && window.isSignedIn()) {
+const live = (window.tournamentsList || []).filter(t => t.squadId === sq0.id && t.status !== 'finished' && !t.deleted && !(window.mlRegHidden && window.mlRegHidden(t)));
+const nx = window.mySchedTodo().find(x => x.t.squadId === sq0.id);
+const pick = (nx && nx.t) || live.find(t => t.compKind === 'league' && (t.players || []).some(p => window.tagEq(p, window.me()))) || live.find(t => (t.players || []).some(p => window.tagEq(p, window.me())));
+if (pick) window.activeTournament = pick;
+}
+} catch (e) {}
+const r = b.apply(this, a);
+try {
+const sq = window.activeSquadDetails, box = document.getElementById('squadRoomMsgsBox'); if (!sq || !box) return r;
+document.getElementById('squadFxBar')?.remove();
+const view = sq.id + '|' + window.squadTourTab + '|' + (window.navIsOpen && window.navIsOpen('squadDetailsModal') ? 1 : 0), fresh = view !== window._tdyView; window._tdyView = view;
+window.tdyWatchSquad();
+const wrap = box.firstElementChild; if (!wrap) return r;
+wrap.querySelector('[data-tdysq]')?.closest('[data-tdywrap]')?.remove();
+const h = window.tdyCardHtml({ where: 'squad', sq: sq.id, max: 8 });
+if (h) wrap.insertAdjacentHTML('afterbegin', `<div data-tdywrap>${h}</div>`);
+/* FIX: the 🏆 room shares the chat box, and "chat stays at the bottom" dragged it down to the last fixtures.
+Opening the room (or a new tab in it) now starts at the top, where Today's matches are. */
+const y = fresh && !window._tdyKeepScroll ? 0 : sy, put = () => { box._atBottom = false; box.scrollTop = y; };
+put(); requestAnimationFrame(put); setTimeout(put, 300);
+} catch (e) { console.warn(e); }
+return r;
+};
+})(window.renderSquadTournaments);
+
+window.renderTournamentsTabDedicated = (function(b) {
+return function(...a) {
+const r = b.apply(this, a);
+try {
+const c = document.getElementById('tournamentsDedicatedContainer'); if (!c || c.closest('#squadDetailsModal') || window.tourScopeSquad) return r;
+c.querySelector('[data-tdywrap]')?.remove();
+if (!(window.isSignedIn && window.isSignedIn()) || !(window.tdyHasAny('me') || window.tdyHasAny('all'))) return r;
+const h = window.tdyCardHtml({ where: 'tourn', max: 6 }); if (!h) return r;
+const after = c.querySelector('[data-mlregs]');
+after ? after.insertAdjacentHTML('afterend', `<div data-tdywrap class="mb-3">${h}</div>`) : c.insertAdjacentHTML('afterbegin', `<div data-tdywrap class="mb-3">${h}</div>`);
+} catch (e) { console.warn(e); }
+return r;
+};
+})(window.renderTournamentsTabDedicated);
+
+window._tdyExtra = window._tdyExtra || {};
+window.tdyMerge = function(src, docs) {
+const L = window.tournamentsList || (window.tournamentsList = []), seen = new Set();
+window.cloudTournamentIds = window.cloudTournamentIds || new Set(); window.tournCheck = window.tournCheck || {};
+docs.forEach(x => {
+if (!x || x.deleted) return; seen.add(x.id);
+const i = L.findIndex(t => t.id === x.id);
+if (i >= 0) { L[i] = x; } else L.push(x);
+if (window.activeTournament && window.activeTournament.id === x.id) window.activeTournament = x;
+window.cloudTournamentIds.add(x.id); window.tournCheck[x.id] = 'ok';
+});
+/* gone from this query (deleted, or I left): let the stale check ask the server once */
+const prev = window._tdyExtra[src] || new Set();
+prev.forEach(id => { if (!seen.has(id)) { delete window.tournCheck[id]; } });
+window._tdyExtra[src] = seen;
+clearTimeout(window._tdyMT);
+window._tdyMT = setTimeout(() => {
+try { localStorage.setItem('sinless_tournaments_list', JSON.stringify(window.tournamentsList)); } catch (e) {}
+try { window.renderTournamentsTab && window.renderTournamentsTab(); } catch (e) {}
+try { if (!document.getElementById('tournamentsDedicatedContainer')?.closest('#squadDetailsModal')) window.renderTournamentsTabDedicated && window.renderTournamentsTabDedicated(); } catch (e) {}
+try { window.ffBanner && window.ffBanner(); } catch (e) {}
+window.tdyRefresh();
+}, 250);
+};
+window.tdyListen = function(src, q) {
+const cur = window._tdyL = window._tdyL || {};
+if (cur[src] && cur[src].key === q.key) return;
+try { cur[src] && cur[src].off && cur[src].off(); } catch (e) {}
+cur[src] = { key: q.key, off: null };
+try {
+cur[src].off = onSnapshot(q.q, (snap) => { const docs = []; snap.forEach(d => docs.push({ ...d.data(), id: d.id })); window.tdyMerge(src, docs); }, (e) => console.warn('tdy listener', src, e));
+} catch (e) { console.warn('tdy listen', e); }
+};
+window.tdyWatchMine = function() {
+try {
+if (!window.db || !window.isSignedIn || !window.isSignedIn()) return; const me = window.me(); if (!me) return;
+window.tdyListen('me', { key: me, q: query(collection(window.db, 'tournaments'), where('players', 'array-contains', me), limit(40)) });
+} catch (e) {}
+};
+window.tdyWatchSquad = function() {
+try {
+const sq = window.activeSquadDetails; if (!window.db || !sq || !sq.id) return;
+window.tdyListen('sq', { key: sq.id, q: query(collection(window.db, 'tournaments'), where('squadId', '==', sq.id), limit(25)) });
+} catch (e) {}
+};
+/* the main listener keeps what we merged: refresh the cards after every snapshot */
+window.renderTournamentsTab = (function(b) { return function(...a) { const r = b ? b.apply(this, a) : undefined; clearTimeout(window._tdyRT); window._tdyRT = setTimeout(() => window.tdyRefresh(), 120); return r; }; })(window.renderTournamentsTab);
+setInterval(() => { try { window.tdyWatchMine(); } catch (e) {} }, 5000);
+setTimeout(() => { try { window.tdyWatchMine(); } catch (e) {} }, 1500);
+/* the day changes at midnight and "Late" grows: redraw once a minute while something is on screen */
+setInterval(() => { try { if (document.querySelector('[data-tdycard],[data-tdybar]')) window.tdyRefresh(); } catch (e) {} }, 60000);
+
+window.divSwitch = (function(b) { return function(...a) { window._tdyKeepScroll = 1; try { return b.apply(this, a); } finally { window._tdyKeepScroll = 0; } }; })(window.divSwitch);
+window.switchSquadSubRoom = (function(b) { return function(...a) { window._tdyView = null; return b.apply(this, a); }; })(window.switchSquadSubRoom);
+window.closeSquadDetailsModal = (function(b) { return function(...a) { window._tdyView = null; return b.apply(this, a); }; })(window.closeSquadDetailsModal);
