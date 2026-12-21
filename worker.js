@@ -2856,46 +2856,81 @@ async function xpGrant(env, uid, events) {
 // Uses ESPN's public scoreboard; max 8 matches a day so nobody gets spammed.
 // =====================================================================
 // G18: big matches = kick-off, every goal and full time, to everyone with alerts on (on by default once notifications are allowed)
-const GOAL_LEAGUES = ['uefa.champions', 'uefa.europa', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'fifa.world', 'caf.nations', 'caf.champions'];
-const GOAL_ALWAYS = /^(uefa\.champions|fifa\.world|caf\.nations)$/;
+const GOAL_LEAGUES = ['uefa.champions', 'uefa.europa', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'caf.champions',
+  // G22 · international matches
+  'fifa.world', 'caf.nations', 'uefa.euro', 'conmebol.america', 'afc.asian.cup', 'concacaf.gold', 'uefa.nations', 'uefa.euroq', 'caf.nations_qual', 'concacaf.nations.league',
+  'fifa.worldq.caf', 'fifa.worldq.uefa', 'fifa.worldq.conmebol', 'fifa.worldq.afc', 'fifa.worldq.concacaf', 'fifa.friendly'];
+const GOAL_ALWAYS = /^(uefa\.champions|fifa\.world|caf\.nations|uefa\.euro|conmebol\.america)$/;
+const GOAL_INTL = /^(fifa\.(world|friendly)|caf\.nations|uefa\.(euro|nations)|conmebol\.america|afc\.asian|concacaf\.)/;
 const GOAL_BIG = /arsenal|chelsea|liverpool|manchester|man utd|man city|tottenham|newcastle|real madrid|barcelona|atl[eé]tico|bayern|dortmund|leverkusen|juventus|inter|milan|napoli|roma|psg|paris saint|marseille|monaco|benfica|porto|sporting|ajax|celtic|galatasaray|al ahly|zamalek|mamelodi|esp[eé]rance|wydad|raja/i;
+const GOAL_NAT = /^(ghana|nigeria|senegal|morocco|egypt|cameroon|ivory coast|c[oô]te d'ivoire|algeria|tunisia|south africa|mali|dr congo|congo dr|kenya|argentina|brazil|uruguay|colombia|france|england|spain|germany|portugal|netherlands|italy|belgium|croatia|usa|united states|mexico|japan|south korea|saudi arabia|t[uü]rkiye|turkey|norway)$/i;
+// "Saka 12', 67' · Palmer 40' (pen)"
+function goalList(c, from) {
+  const by = new Map();
+  ((c && c.details) || []).filter(x => x.scoringPlay && !x.shootout).slice(from || 0).forEach(x => {
+    const full = (((x.athletesInvolved || [])[0]) || {}).displayName; if (!full) return;
+    const t = ((x.clock || {}).displayValue || '') + (x.ownGoal ? ' (own goal)' : x.penaltyKick ? ' (pen)' : ''); by.has(full) ? by.get(full).push(t) : by.set(full, [t]);
+  });
+  return [...by].map(([n, t]) => `${from ? n : n.split(' ').slice(-1)[0]} ${t.join(', ')}`.trim());
+}
+// G22: a league is only asked when it can have news. The day's plan (kick-off times) is read once per league, 5 leagues a run,
+// then only leagues with a match about to start or being played are asked. That leaves room for 24 competitions on the free plan.
 async function goalsRun(env) {
-  const h = new Date().getUTCHours(); if (h < 10 && h > 3) return 0;          // no football in the quiet hours (UTC 04–09)
-  const day = new Date().toISOString().slice(0, 10), st0 = (await getDocument(env, 'config/goalAlerts').catch(() => null)) || {};
+  const now = Date.now(), h = new Date(now).getUTCHours(); if (h < 9 && h > 4) return 0;          // no football in the quiet hours
+  const day = new Date(now - 5 * 3600e3).toISOString().slice(0, 10), ymd = day.replace(/-/g, ''), st0 = (await getDocument(env, 'config/goalAlerts').catch(() => null)) || {};   // the score feed's day starts at 05:00 UTC, so late matches stay in one day
   let st = {}; try { st = JSON.parse(st0.json || '{}'); } catch (e) {}
-  if (st.day !== day) st = { day, m: {}, n: 0 };
-  let liveAny = 0;
-  const boards = await Promise.all(GOAL_LEAGUES.map(lg => fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard`, { cf: { cacheTtl: 60 } }).then(r => r.ok ? r.json() : null).catch(() => null)));
-  const pushes = [];
+  const before = st0.json || '';
+  if (st.day !== day || !st.L) st = { day, m: {}, n: 0, L: {}, p: 0, pt: 0, q: [] };
+  st.q = (st.q || []).filter(x => now - x[4] < 30 * 60e3);                                        // alerts that did not fit in the last run
+  const hot = (L) => L && L.k.some(k => k - now < 70 * 60e3 && now - k < 3.5 * 3600e3) && !L.d;
+  const ask = GOAL_LEAGUES.filter(lg => hot(st.L[lg])).sort((a, b) => (st.L[a].at || 0) - (st.L[b].at || 0)).slice(0, 8);
+  // new plan (and once more every 6 h, for moved kick-offs)
+  GOAL_LEAGUES.filter(lg => !st.L[lg] || (!hot(st.L[lg]) && now - st.L[lg].at > 6 * 3600e3)).slice(0, Math.max(2, 10 - ask.length) > 5 ? 5 : Math.max(2, 10 - ask.length)).forEach(lg => ask.push(lg));
+  if (!ask.length && !st.q.length) return 0;
+  const boards = await Promise.all(ask.map(lg => fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const pushes = [], soon = []; let liveAny = 0;
   boards.forEach((j, i) => {
-    const lg = GOAL_LEAGUES[i];
-    ((j && j.events) || []).forEach(ev => {
-      const c = ((ev.competitions || [])[0] || {}), cs = c.competitors || [], st8 = ((ev.status || {}).type || {}).state;
-      if (st8 !== 'in' && st8 !== 'post') return;
-      const hm = cs.find(x => x.homeAway === 'home') || cs[0], aw = cs.find(x => x.homeAway === 'away') || cs[1]; if (!hm || !aw) return;
-      const hn = (hm.team || {}).shortDisplayName || (hm.team || {}).displayName || 'Home', an = (aw.team || {}).shortDisplayName || (aw.team || {}).displayName || 'Away';
-      const big = GOAL_ALWAYS.test(lg) || GOAL_BIG.test(hn + ' ' + an + ' ' + ((hm.team || {}).displayName || '') + ' ' + ((aw.team || {}).displayName || ''));
-      if (!big) return;
-      if (st8 === 'in') liveAny = 1;
-      const sc = `${hm.score || 0}-${aw.score || 0}`, prev = st.m[ev.id];
-      const clk = parseInt(((ev.status || {}).displayClock || '').replace(/[^0-9]/g, ''), 10);
-      if (!prev) { if (st.n >= 10 || st8 !== 'in') return; st.n++; st.m[ev.id] = { s: sc }; if (sc === '0-0' && !(clk > 12)) pushes.push(['🔥 Big match kick-off', `${hn} vs ${an} has started. Follow it live on SINLESS GG`, ev.id + 'ko']); return; }   // G18: first time we see it near the start: kick-off alert (later: just remember it)
-      if (st8 === 'post' && !prev.ft) { prev.ft = 1; prev.s = sc; pushes.push(['🏁 Full time', `${hn} ${sc.replace('-', '–')} ${an}`, ev.id + 'ft']); return; }   // G18: full-time alert
-      if (prev.s === sc || st8 !== 'in') { prev.s = sc; return; }
+    if (!j) return; const lg = ask[i], evs = j.events || [];
+    st.L[lg] = { at: now, k: [...new Set(evs.map(e => Date.parse(e.date) || 0))], d: evs.length && evs.every(e => ((e.status || {}).type || {}).state === 'post') ? 1 : 0 };
+    evs.forEach(ev => {
+      const c = ((ev.competitions || [])[0] || {}), cs = c.competitors || [], ty = (ev.status || {}).type || {}, s8 = ty.state, off = /POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(ty.name || '');
+      const hm = cs.find(x => x.homeAway === 'home') || cs[0], aw = cs.find(x => x.homeAway === 'away') || cs[1]; if (!hm || !aw || off) return;
+      const nm = (x, d) => (x.team || {}).shortDisplayName || (x.team || {}).displayName || d, hn = nm(hm, 'Home'), an = nm(aw, 'Away'), full = [hn, an, (hm.team || {}).displayName || '', (aw.team || {}).displayName || ''];
+      const big = GOAL_ALWAYS.test(lg) || (GOAL_INTL.test(lg) ? full.some(x => GOAL_NAT.test(x)) : GOAL_BIG.test(full.join(' '))); if (!big) return;
+      const link = `${lg}:${ev.id}`, prev = st.m[ev.id];
+      if (s8 === 'pre') { const d = Date.parse(ev.date) - now; if (d > 8 * 60e3 && d < 62 * 60e3) soon.push({ id: ev.id, link, hn, an, d, w: GOAL_ALWAYS.test(lg) ? 2 : full.filter(x => GOAL_BIG.test(x) || GOAL_NAT.test(x)).length > 2 ? 1 : 0 }); return; }
+      if (s8 !== 'in' && s8 !== 'post') return;
+      if (s8 === 'in') liveAny = 1;
+      const sc = `${hm.score || 0}-${aw.score || 0}`, line = `${hn} ${sc.replace('-', '–')} ${an}`, clk = parseInt(((ev.status || {}).displayClock || '').replace(/[^0-9]/g, ''), 10);
+      if (!prev) { if (st.n >= 14 || s8 !== 'in') return; st.n++; st.m[ev.id] = { s: sc }; if (sc === '0-0' && !(clk > 12)) pushes.push([2, '🔥 Kick-off', `${hn} vs ${an} has started. Tap to follow it live`, link, ev.id + 'ko']); return; }   // first time we see it near the start: kick-off alert (later: just remember it)
+      if (s8 === 'post') {
+        if (prev.ft) return; prev.ft = 1; prev.s = sc;
+        const pen = hm.shootoutScore != null && aw.shootoutScore != null && (hm.shootoutScore || aw.shootoutScore) ? ` (${hm.shootoutScore}–${aw.shootoutScore} pens)` : '', g = goalList(c);
+        pushes.push([0, '🏁 Full time', line + pen + (g.length ? `\n⚽ ${g.join(' · ')}` : ''), link, ev.id + 'ft']); return;
+      }
+      if (prev.s === sc) return;
       const [h1, a1] = prev.s.split('-').map(Number), [h2, a2] = sc.split('-').map(Number); prev.s = sc;
       if (h2 + a2 <= h1 + a1) return;                                                  // only when a goal is added (not VAR take-backs)
-      const who = h2 > h1 ? hn : an, clock = ((ev.status || {}).displayClock || '').replace(/\s/g, '');
-      pushes.push(['⚽ GOAL! ' + who, `${hn} ${h2}–${a2} ${an}${clock ? ' · ' + clock : ''}`, ev.id]);
+      const who = h2 - h1 >= a2 - a1 ? hn : an, clock = ((ev.status || {}).displayClock || '').replace(/\s/g, ''), all = (c.details || []).filter(x => x.scoringPlay && !x.shootout), late = all.length >= h2 + a2 ? all.slice(h1 + a1) : [];
+      const names = late.map(x => { const p = (((x.athletesInvolved || [])[0]) || {}).displayName; return p ? `${p} ${(x.clock || {}).displayValue || ''}${x.ownGoal ? ' (own goal)' : x.penaltyKick ? ' (pen)' : ''}`.trim() : ''; }).filter(Boolean);
+      pushes.push([1, '⚽ GOAL! ' + who, `${hn} ${h2}–${a2} ${an}${names.length ? `\n⚽ ${names.join(' · ')}` : clock ? ' · ' + clock : ''}`, link, ev.id]);
     });
   });
-  for (const [t, b, id] of pushes.slice(0, 6)) await sendGoalPush(env, t, b, id).catch(() => {});
-  await patchDocument(env, 'config/goalAlerts', { json: { stringValue: JSON.stringify(st) }, at: { integerValue: String(Date.now()) } });
+  // 🎯 "Who wins?" — before big matches: one alert for a group of kick-offs, at most 3 a day and 2 hours apart
+  if (soon.length && (st.p || 0) < 3 && now - (st.pt || 0) > 2 * 3600e3) {
+    const x = soon.sort((a, b) => b.w - a.w || a.d - b.d)[0], more = soon.length - 1; st.p = (st.p || 0) + 1; st.pt = now;
+    pushes.push([3, `🎯 Who wins? ${x.hn} vs ${x.an}`, `Kick-off in ${Math.round(x.d / 60e3)} minutes. Tap to pick your winner${more ? ` (+${more} more match${more > 1 ? 'es' : ''})` : ''}`, x.link, x.id + 'pr', 'predict']);
+  }
+  const all = [...st.q.map(x => x[5]), ...pushes].sort((a, b) => a[0] - b[0]), out = all.slice(0, 6); st.q = all.slice(6, 18).map(p => [0, 0, 0, 0, now, p]);
+  // remember first, then send: a run that dies half-way can never send the same alert twice
+  const json = JSON.stringify(st); if (json !== before) await patchDocument(env, 'config/goalAlerts', { json: { stringValue: json }, at: { integerValue: String(now) } });
+  await Promise.all(out.map(([, t, b, link, id, kind]) => sendGoalPush(env, t, b, id, `#${kind || 'match'}=${link}`).catch(() => {})));
   return liveAny;
 }
-async function sendGoalPush(env, title, body, id) {
+async function sendGoalPush(env, title, body, id, hash) {
   const project = sa(env).project_id;
   await fetch(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, { method: 'POST', headers: { Authorization: `Bearer ${await accessToken(env)}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: { topic: 'n_goals', webpush: { headers: { Urgency: 'high', TTL: '1800' }, data: { title: String(title).slice(0, 60), body: String(body).slice(0, 160), url: SITE + '#scores', tag: 'goal_' + id } } } }) });
+    body: JSON.stringify({ message: { topic: 'n_goals', webpush: { headers: { Urgency: 'high', TTL: '1800' }, data: { title: String(title).slice(0, 60), body: String(body).slice(0, 200), url: SITE + (hash || '#scores'), tag: 'goal_' + id } } } }) });
 }
 /* =====================================================================
    ⚽ 11 WONDERS · shared core (G2 + G3a + G3b + G4). build.sh pastes this SAME block into w11.js and worker.js,

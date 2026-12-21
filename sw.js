@@ -3,7 +3,7 @@
 // - Opens instantly from the saved copy. A new version is downloaded whole, then used on the next open.
 // - Each update has a new CACHE name, so the newest files are fetched as soon as an update is uploaded.
 // - If there's no internet, it opens the last saved copy of the app instead of a blank page.
-const CACHE = 'sinless-gg-v119';
+const CACHE = 'sinless-gg-v120';
 const APP_FILES = ['./', './index.html', './tailwind.css', './styles.css', './app.js', './firebase-config.js', './manifest.json', './icon-192.png', './icon-512.png', './logo-96.png', './icon-180.png'];
 
 // G11b: every app file is fetched with a one-off ?sgv= tag, so GitHub's servers can never hand back an old copy
@@ -77,7 +77,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       // if the app is open and on screen, it shows its own in-app alert instead
-      if (list.some((c) => c.visibilityState === 'visible')) return;
+      const seen = list.filter((c) => c.visibilityState === 'visible');
+      // G22: match alerts are handed to the open app, which shows them with a tap-to-open bar
+      if (seen.length) { if (/^goal_/.test(d.tag || '')) seen.forEach((c) => { try { c.postMessage({ sgPush: { title, body: opts.body, url: opts.data.url } }); } catch (e) {} }); return; }
       return self.registration.showNotification(title, opts);
     })
   );

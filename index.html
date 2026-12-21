@@ -44,6 +44,12 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1335697564441880" crossorigin="anonymous"></script>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-slate-950" onload="initApp()">
+    <!-- G22: logo screen. It covers the page while everything loads, so the app opens once (no flicker). The app removes it; the timer is the safety net. -->
+    <div id="sgSplash" style="position:fixed;inset:0;z-index:2147483640;background:#02050b;display:flex;align-items:center;justify-content:center;transition:opacity .22s ease">
+        <img src="icon-192.png" width="88" height="88" alt="Sinless GG" style="border-radius:22px">
+        <span style="position:absolute;bottom:max(40px,env(safe-area-inset-bottom));font:800 13px system-ui,sans-serif;letter-spacing:.18em;color:#94a3b8">SINLESS GG</span>
+    </div>
+    <script>setTimeout(function(){var s=document.getElementById('sgSplash');if(s)s.remove();},12000);</script>
     <div id="google_translate_element" style="display:none"></div>
 
     <!-- Full post view (tap any post) -->

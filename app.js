@@ -25009,7 +25009,7 @@ const cre = {}; posts.filter(p => now - ms(p) < 3 * 864e5).forEach(p => { const 
 const rising = Object.values(cre).filter(c => !(window.isOfficial && window.isOfficial(c.u))).sort((a, b) => (b.g + b.n * 2) - (a.g + a.n * 2)).slice(0, 8);
 const lives = (window.livesList || []).filter(l => window.liveIsOn && window.liveIsOn(l)).slice(0, 8);
 const sec = (h, body) => body ? `<div class="tw-sec"><p class="tw-h">${h}</p>${body}</div>` : '';
-box.innerHTML = `<div class="flex items-center justify-between"><p class="text-sm font-black text-white">🌍 Trending worldwide</p><button onclick="window.openSquadWars()" class="q-go">⚔️ Squad Wars</button></div>
+box.innerHTML = `<div class="flex items-center justify-between"><p class="text-sm font-black text-white">🌍 Hot on SINLESS GG</p><button onclick="window.openSquadWars()" class="q-go">⚔️ Squad Wars</button></div>
 ${sec('🔴 Live now', lives.length ? `<div class="tw-chips">${lives.map(l => `<button class="tw-chip" onclick="window.openLiveRoom('${escapeHTML(l.id)}')"><span style="width:7px;height:7px;border-radius:9px;background:#ff2d95;box-shadow:0 0 8px #ff2d95"></span>${escapeHTML(window.dnText(l.host || l.user || 'Live'))}${l.title ? ' · ' + escapeHTML(String(l.title).slice(0, 24)) : ''}</button>`).join('')}</div>` : '')}
 ${sec('🔥 Hot right now', hot.length ? hot.map((x, i) => `<button class="tw-row" onclick="window.openPostDetail('${escapeHTML(x.p.id)}')"><span class="tw-n">${i + 1}</span><span class="flex-1 min-w-0"><span class="block text-xs font-bold text-white truncate">${escapeHTML(String(x.p.caption || x.p.text || (x.p.mediaList && x.p.mediaList.length ? '📸 New post' : '')).slice(0, 80))}</span><span class="block text-[10px] text-gray-400 truncate">${escapeHTML(window.dnText(x.p.user || ''))} · 💘 ${window.formatCount(+x.p.ggsCount || 0)} · 💬 ${window.formatCount(+x.p.commentsCount || 0)}</span></span></button>`).join('') : '<p class="text-[11px] text-gray-500">Nothing hot yet today. Be the first 🔥</p>')}
 ${sec('#️⃣ Top hashtags', topTags.length ? `<div class="tw-chips">${topTags.map(([t, n]) => `<button class="tw-chip" onclick="window.twTag('${escapeHTML(t)}')">${escapeHTML(t)} <span style="opacity:.6">${n}</span></button>`).join('')}</div>` : '')}
@@ -26587,6 +26587,7 @@ const now = Date.now(), html = `<div id="ffBanner" class="rounded-2xl p-3 space-
 const opp = window.tagEq(m.p1, window.me()) ? m.p2 : m.p1, mine = ((m.rdy || {})[window.me().toLowerCase()] || []).some(x => x >= w.from && x <= w.to), live = now >= w.from && now <= w.to;
 return `<div class="flex items-center gap-2"><div class="flex-1 min-w-0"><p class="text-xs font-black text-white truncate">⚽ ${now < w.from ? 'Match today' : 'Your match'} vs ${window.dn(opp)}</p><p class="text-[10px] text-cyan-200 truncate">${escapeHTML(t.title)} · ${window.ffTime(w.from)}–${window.ffTime(w.to)} your time${live ? ' · 🔴 play time now' : ''}</p></div>
 <button onclick="window.ffReady('${t.id}','${escapeHTML(m.id)}')" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-black ${mine ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50' : 'text-slate-950'}" style="${mine ? '' : 'background:linear-gradient(90deg,#22d3ee,#a855f7,#ff2d95)'}">${mine ? '✅ Ready' : '📣 I\'m ready'}</button></div>`; }).join('')}</div>`;
+if (el && window._ffBanH === html) return; window._ffBanH = html;
 if (el) el.outerHTML = html; else feed.insertAdjacentHTML('beforebegin', html);
 };
 window.renderFypFeed = (function(b) { return function(...a) { const r = b.apply(this, a); try { setTimeout(window.ffBanner, 80); } catch (e) {} return r; }; })(window.renderFypFeed);
@@ -28616,7 +28617,7 @@ try { await setDoc(doc(window.db, 'mlReg', rid, 'players', window.uidNow()), dat
 if (joinSq) { const sq = (window.clansData || []).find(c => c.id === r.home); if (sq && !(window.isSquadMember && window.isSquadMember(sq)) && window.toggleSquadMembership) { try { await window.toggleSquadMembership(r.home); } catch (e) {} } } showToast(out ? 'OK, you are out this season. You can register again until registration closes.' : `✅ You're in! Fixtures come out ${window.mlFmt(r.closeAt)}.`); window.mlRegBanner(); }
 catch (e) { showToast('⚠️ Registration is closed or the app needs the new rules.'); }
 };
-window.initApp = (function (b) { return async function (...a) { const r = await b.apply(this, a); setTimeout(window.mlLoadRegs, 4000); setInterval(window.mlLoadRegs, 10 * 60000); return r; }; })(window.initApp);
+window.initApp = (function (b) { return async function (...a) { const r = await b.apply(this, a); setTimeout(window.mlLoadRegs, 300); setInterval(window.mlLoadRegs, 10 * 60000); return r; }; })(window.initApp);
 window.renderFypFeed = (function (b) { return function (...a) { const r = b.apply(this, a); try { setTimeout(window.mlRegBanner, 120); } catch (e) {} return r; }; })(window.renderFypFeed);
 window.renderTournamentsTabDedicated = (function (b) { return function (...a) { const r = b.apply(this, a); try { window.mlRegBanner(); } catch (e) {} return r; }; })(window.renderTournamentsTabDedicated);
 
@@ -29909,7 +29910,7 @@ document.querySelectorAll('[data-tdycard]').forEach(el => {
 const h = window.tdyCardHtml({ where: el.getAttribute('data-tdycard'), sq: el.getAttribute('data-tdysq') || '', max: +el.getAttribute('data-tdymax') || 0 });
 if (!h) { el.remove(); return; }
 const d = document.createElement('div'); d.innerHTML = h; const n = d.firstElementChild;
-if (n && n.outerHTML !== el.outerHTML) el.replaceWith(n);
+if (n && n.outerHTML !== el.outerHTML) { el.replaceWith(n); window._tdyHomeH = ''; }
 });
 window.tdySquadBar && window.tdySquadBar();
 } catch (e) { console.warn('tdyRefresh', e); }
@@ -29926,7 +29927,8 @@ let el = document.getElementById('todayHome');
 const signed = window.isSignedIn && window.isSignedIn(), any = signed && (window.tdyHasAny('me') || window.mySchedTodo().length);
 if (!any) { el && el.remove(); return r; }
 const html = `<div id="todayHome">${window.tdyCardHtml({ where: 'home', max: 4 })}</div>`;
-if (el) { if (el.outerHTML !== html) el.outerHTML = html; }
+if (el && window._tdyHomeH === html) return r; window._tdyHomeH = html;
+if (el) el.outerHTML = html;
 else { const anchor = document.getElementById('ffBanner'); anchor ? anchor.insertAdjacentHTML('afterend', html) : feed.insertAdjacentHTML('beforebegin', html); }
 } catch (e) { console.warn(e); }
 return r;
@@ -29945,7 +29947,8 @@ const line2 = nx ? `⭐ ${window.fxComp(nx.t).ico} You ${nx.k === 'late' ? 'stil
 const html = `<button id="squadFxBar" data-tdybar onclick="window.openToday('${escapeHTML(sq.id)}')" class="w-full shrink-0 flex items-center gap-2 px-3 py-2 text-left" style="background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(168,85,247,.16),rgba(255,45,149,.12));border-bottom:1px solid rgba(168,85,247,.35)">
 <span class="text-sm">🔥</span><span class="flex-1 min-w-0"><span class="block text-[11px] font-black text-white truncate">Today's matches${mine.length ? ` · you: ${mine.length}` : ''}${squad.length ? ` · squad: ${done}/${squad.length} played` : ''}</span>
 <span class="block text-[10px] font-bold ${nx ? 'text-cyan-300' : 'text-gray-400'} truncate">${line2}</span></span><span class="text-gray-400 text-xs">›</span></button>`;
-if (bar) { if (bar.outerHTML !== html) bar.outerHTML = html; } else box.insertAdjacentHTML('beforebegin', html);
+if (bar && bar._h === html) return; if (bar) bar.outerHTML = html; else box.insertAdjacentHTML('beforebegin', html);
+bar = document.getElementById('squadFxBar'); if (bar) bar._h = html;
 };
 window.renderSquadChannel = (function(b) { return function(...a) { const r = b.apply(this, a); try { window.tdySquadBar(); window.tdyWatchSquad(); } catch (e) {} return r; }; })(window.renderSquadChannel);
 window.renderSquadTournaments = (function(b) {
@@ -30050,3 +30053,415 @@ setInterval(() => { try { if (document.querySelector('[data-tdycard],[data-tdyba
 window.divSwitch = (function(b) { return function(...a) { window._tdyKeepScroll = 1; try { return b.apply(this, a); } finally { window._tdyKeepScroll = 0; } }; })(window.divSwitch);
 window.switchSquadSubRoom = (function(b) { return function(...a) { window._tdyView = null; return b.apply(this, a); }; })(window.switchSquadSubRoom);
 window.closeSquadDetailsModal = (function(b) { return function(...a) { window._tdyView = null; return b.apply(this, a); }; })(window.closeSquadDetailsModal);
+window.SG_BUILD = 92;
+
+(function g22Css() { const s = document.createElement('style'); s.textContent = `
+#view-trending{gap:1rem}#view-trending>*{margin-top:0!important;margin-bottom:0!important;order:5}
+#view-trending>[data-ttools]{order:6}#view-trending>.g22-search{order:0}#view-trending>.g22-live{order:1}#view-trending>#dynamicTrendingTopicsList{order:2}
+#dynamicTrendingTopicsList>*{margin-top:0!important}
+.tr-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 8px}.tr-h h3{font-size:18px;font-weight:900;color:#fff}.tr-h span{font-size:11px;font-weight:700;color:#94a3b8}
+.tr-top{position:relative;display:block;width:100%;min-height:150px;border-radius:20px;overflow:hidden;text-align:left;background:linear-gradient(135deg,#0e7490,#7e22ce 60%,#be185d);border:1px solid rgba(168,85,247,.45)}
+.tr-top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tr-top .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,5,11,.12),rgba(2,5,11,.92))}
+.tr-top .in{position:absolute;left:14px;right:14px;bottom:12px}.tr-top .c{font-size:11px;font-weight:800;color:#a5f3fc}.tr-top .t{font-size:22px;line-height:1.15;font-weight:900;color:#fff;margin-top:2px}.tr-top .n{font-size:12px;font-weight:700;color:#cbd5e1;margin-top:3px}
+.tr-r{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+.tr-r .k{width:22px;flex:none;text-align:center;font-size:17px;font-weight:900;color:#22d3ee}
+.tr-r .b{flex:1;min-width:0}.tr-r .t{font-size:15px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-r .n{font-size:11px;font-weight:600;color:#94a3b8;margin-top:2px}
+.tr-r img{width:64px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#0f1d36}
+.tr-r button{flex:none;color:#64748b;font-size:18px;padding:8px 4px}
+.tr-m{width:100%;padding:12px;margin-top:4px;font-size:13px;font-weight:900;color:#22d3ee;text-align:center}
+.lm-c{position:relative;flex:none;width:196px;padding:12px;border-radius:18px;background:rgba(11,22,44,.92);border:1px solid rgba(34,211,238,.18);cursor:pointer;display:flex;flex-direction:column;gap:7px}
+.lm-c.live{border-color:#ff2d95;box-shadow:0 0 18px -8px #ff2d95}
+.lm-h{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;color:#94a3b8;padding-right:26px}.lm-h .on{color:#ff2d95}.lm-h .up{color:#22d3ee}
+.lm-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#cbd5e1}.lm-t img,.lm-t i{width:20px;height:20px;object-fit:contain;flex:none}.lm-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lm-t.w{color:#fff}.lm-t b{font-size:15px;font-weight:900}
+.lm-s{font-size:10px;font-weight:700;color:#a5b4fc;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lm-f{display:flex;justify-content:space-between;gap:6px;font-size:9px;font-weight:800;color:#94a3b8;margin-top:auto}.lm-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lm-f .go{color:#22d3ee;flex:none}
+.lm-star{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:99px;font-size:14px;color:#94a3b8}.lm-star.on{color:#22d3ee}
+.lt-tabs{display:flex;gap:6px;margin:0 12px 8px;flex:none}.lt-tabs button{flex:1;padding:9px;border-radius:12px;font-size:12px;font-weight:900;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.lt-tabs button.on{color:#0b0f24;background:#22d3ee;border-color:transparent}
+.ft-w{overflow-x:auto}.ft{width:100%;border-collapse:collapse;font-size:12px;font-weight:700;color:#cbd5e1}.ft th{font-size:10px;color:#94a3b8;font-weight:800;padding:6px 4px;text-align:center}.ft td{padding:8px 4px;text-align:center;border-top:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.ft th:nth-child(2),.ft td:nth-child(2){text-align:left}.ft td:first-child{width:28px;border-left:3px solid var(--z,transparent)}.ft .tm{display:flex;align-items:center;gap:7px;color:#fff;min-width:0}.ft .tm img{width:18px;height:18px;object-fit:contain;flex:none}.ft .tm span{max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft td:last-child{color:#fff;font-weight:900}.ft tr.me td{background:rgba(34,211,238,.13)}
+.ft-g{font-size:12px;font-weight:900;color:#fff;margin:12px 2px 4px}.ft-k{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10px;color:#94a3b8;font-weight:700}.ft-k i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:4px}
+#sgMatchBar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:460px;margin:0 auto;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:#0b1630;border:1px solid #22d3ee;box-shadow:0 12px 34px rgba(0,0,0,.6);text-align:left}
+#sgMatchBar b{display:block;font-size:13px;font-weight:900;color:#fff}#sgMatchBar span{display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-top:2px}#sgMatchBar em{font-style:normal;font-size:12px;font-weight:900;color:#22d3ee;flex:none}
+.g22-glow{outline:2px solid #22d3ee;outline-offset:2px}`; document.head.appendChild(s); })();
+
+window._fg = { open: false, until: 0, stale: false, key: '', drawn: new Set(), html: new WeakMap() };
+window.fgAllow = (ms) => { window._fg.until = Math.max(window._fg.until, Date.now() + ms); };
+window.fgKey = () => [window.feedMode, window.activeCategoryFilter || 'ALL', window.extraBoost || 0, window.isSignedIn && window.isSignedIn() ? window.me() : '', window.blockedUsers ? window.blockedUsers.size : 0].join('|');
+window.fgIds = () => new Set((window.fypposts || []).map(p => p.docId || p.id));
+['refreshFeed', 'showNewPosts', 'setFeedMode', 'toggleDataSaver', 'filterFeed', 'setCategoryFilter', 'filterByCategory', 'deletePost', 'confirmDeletePost', 'hidePost', 'blockUser', 'unblockUser', 'submitUniversalPost', 'submitEditPost', 'hideFeedVideo', 'notInterested', 'feedBottomHit'].forEach(fn => {
+const b = window[fn]; if (typeof b !== 'function') return;
+window[fn] = function(...a) { window.fgAllow(4000); const r = b.apply(this, a); if (r && r.then) r.then(() => window.fgAllow(1500), () => {}); return r; };
+});
+window.renderFypFeed = (function(b) {
+const cardKey = (el) => { const p = el.getAttribute('data-post-id') || (el.querySelector('[data-post-id]') || { getAttribute: () => '' }).getAttribute('data-post-id'); return p ? 'p' + p : el.getAttribute('data-xkey') ? 'x' + el.getAttribute('data-xkey') : ''; };
+return function(...a) {
+const F = window._fg, box = document.getElementById('fypFeedContainer'); if (!box) return b.apply(this, a);
+const view = document.getElementById('view-fyp'), seen = F.open && view && !view.classList.contains('hidden') && document.visibilityState === 'visible';
+const real = !!box.querySelector('[data-post-id],[data-news-card]');
+if (seen && real && Date.now() > F.until && F.key === window.fgKey()) {
+const fresh = (window.fypposts || []).filter(p => !F.drawn.has(p.docId || p.id));
+if (!fresh.some(p => window.isMyPost(p))) {
+F.stale = true; window._forceFeed = false;
+try { window.patchFeedCounts(); } catch (e) {}
+const top = Math.max(0, ...(window.fypposts || []).filter(p => F.drawn.has(p.docId || p.id)).map(p => window.postTimeValue(p) || 0));
+const add = fresh.filter(p => (window.postTimeValue(p) || 0) > top && !(window.isBlocked && window.isBlocked(p.user)));
+if (add.length && window.feedMode !== 'following') { add.forEach(p => window.pendingNewIds.add(p.docId || p.id)); window.updateNewPostsPill(); }
+return;
+}
+}
+/* a redraw the person asked for: cards that did not change are put back as they were, so pictures never blink */
+const old = new Map(); if (real) [...box.children].forEach(el => { const k = cardKey(el), h = F.html.get(el); if (k && h) old.set(k, [el, h]); });
+const r = b.apply(this, a);
+try {
+[...box.children].forEach(el => { const k = cardKey(el); if (!k) return; const h = el.outerHTML, o = old.get(k); if (o && o[0] === el) return; if (o && o[1] === h && !/<iframe|<video/.test(h)) el.replaceWith(o[0]); else F.html.set(el, h); });
+} catch (e) { console.warn('keep cards', e); }
+F.key = window.fgKey(); F.drawn = window.fgIds(); F.stale = false;
+return r;
+};
+})(window.renderFypFeed);
+/* what arrived while you were reading is drawn when nobody is looking (another tab is open, or the app is in the background) */
+window.fgFlush = () => { if (window._fg.stale && window._fg.open) { window._forceFeed = true; window.renderFypFeed(); } };
+window.switchView = (function(b) { return function(v, ...a) { const r = b.call(this, v, ...a); if (v !== 'fyp') setTimeout(() => { if (document.getElementById('view-fyp')?.classList.contains('hidden')) window.fgFlush(); }, 700); return r; }; })(window.switchView);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') window.fgFlush(); });
+
+window.sgReveal = function() {
+if (window._sgRevealAt) return; window._sgRevealAt = Math.round(performance.now());
+window._fg.open = true; window._fg.until = 0; window._fg.key = window.fgKey(); if (!window._fg.drawn.size) window._fg.drawn = window.fgIds();
+const s = document.getElementById('sgSplash'); if (!s) return;
+s.style.opacity = '0'; s.style.pointerEvents = 'none'; setTimeout(() => s.remove(), 260);
+};
+(function openOnce() {
+const t0 = Date.now(); let last = Date.now(), was = false, was2 = 0; try { was = localStorage.getItem('sg_was_in') === '1'; } catch (e) {}
+const link = /^#(match|predict|post|squad|tourn|user|notif|confess|live|news|scores)/.test(location.hash || '');
+const view = document.getElementById('view-fyp'), mo = view && new MutationObserver(() => { last = Date.now(); }); if (mo) mo.observe(view, { childList: true, subtree: true });
+const tick = () => {
+const el = Date.now() - t0, signed = window.isSignedIn && window.isSignedIn(); if (signed && !was2) { was2 = 1; window.tdyWatchMine(); }
+const home = view && !view.classList.contains('hidden');
+const feed = !!document.querySelector('#fypFeedContainer [data-post-id],#fypFeedContainer [data-news-card]');
+const over = window.navIsOpen && ['loungeModal', 'postDetailModal', 'squadDetailsModal', 'userProfileModal', 'sgPanel', 'dmModal'].some(id => window.navIsOpen(id));
+const ok = window._viewRestored && (signed || !was || el > 3000) && (link ? over || !home || el > 3200 : !home || (feed && (window.cloudFeedLoaded || el > 2500) && (!signed || (window._tdyExtra && window._tdyExtra.me) || el > 3400) && Date.now() - last > 350));
+if (ok || el > 5000) { mo && mo.disconnect(); try { window.ffBanner && window.ffBanner(); } catch (e) {} window.sgReveal(); return; }
+setTimeout(tick, 60);
+};
+tick();
+const memo = () => { try { if (window.isSignedIn && window.isSignedIn()) localStorage.setItem('sg_was_in', '1'); else localStorage.removeItem('sg_was_in'); } catch (e) {} };
+setTimeout(memo, 8000); setInterval(memo, 30000);
+})();
+
+window.LG_EXTRA = [['fifa.world', 'World Cup', 1], ['caf.nations', 'AFCON', 1], ['uefa.euro', 'EURO', 1], ['conmebol.america', 'Copa América', 1], ['afc.asian.cup', 'Asian Cup', 1], ['concacaf.gold', 'Gold Cup', 1],
+['caf.nations_qual', 'AFCON Qualifying', 1], ['fifa.worldq.caf', 'World Cup Qualifying · Africa', 1], ['fifa.worldq.uefa', 'World Cup Qualifying · Europe', 1], ['fifa.worldq.conmebol', 'World Cup Qualifying · South America', 1], ['fifa.worldq.afc', 'World Cup Qualifying · Asia', 1], ['fifa.worldq.concacaf', 'World Cup Qualifying · N. America', 1],
+['uefa.nations', 'Nations League', 1], ['uefa.euroq', 'EURO Qualifying', 1], ['concacaf.nations.league', 'CONCACAF Nations League', 1], ['fifa.friendly', 'International Friendly', 1],
+['uefa.europa', 'Europa League', 0], ['caf.champions', 'CAF Champions League', 0]].map(([id, name, intl]) => ({ id, name, short: name, x: 1, intl: !!intl }));
+window.lgInfo = (id) => window.liveLeagues.find(l => l.id === id) || window.LG_EXTRA.find(l => l.id === id) || null;
+window.mapEspn = function(lg, e) {
+const c = (e.competitions || [])[0] || {}, T = c.competitors || [], h = T.find(t => t.homeAway === 'home') || T[0] || {}, a = T.find(t => t.homeAway === 'away') || T[1] || {}, st = (e.status && e.status.type) || (c.status && c.status.type) || {}, clock = ((e.status || c.status) || {}).displayClock || '';
+const tm = (x) => ({ id: (x.team && x.team.id) || '', abbr: (x.team && x.team.abbreviation) || '', name: (x.team && (x.team.shortDisplayName || x.team.displayName)) || '', logo: (x.team && (x.team.logo || ((x.team.logos || [])[0] || {}).href)) || '', score: x.score && typeof x.score === 'object' ? x.score.displayValue : x.score });
+return { id: String(e.id), league: lg.id, leagueShort: lg.short || lg.name, intl: !!lg.intl, date: e.date, state: st.state, off: /POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(st.name || ''), detail: st.shortDetail || '', clock, home: tm(h), away: tm(a), details: (c.details || []).filter(x => x.scoringPlay || x.yellowCard || x.redCard).map(x => ({ scoringPlay: x.scoringPlay, yellowCard: x.yellowCard, redCard: x.redCard, ownGoal: x.ownGoal, penaltyKick: x.penaltyKick, shootout: x.shootout, clock: { displayValue: (x.clock || {}).displayValue }, team: { id: (x.team || {}).id }, athletesInvolved: (x.athletesInvolved || []).slice(0, 1).map(p => ({ displayName: p.displayName })) })) };
+};
+window.scorersOf = function(m, side) {
+const by = new Map(); (m.details || []).filter(x => x.scoringPlay && !x.shootout && (!side || String((x.team || {}).id) === String(m[side].id))).forEach(x => {
+const p = (x.athletesInvolved || [])[0] || {}, full = p.displayName || '', n = full ? full.split(' ').slice(-1)[0] : ''; if (!n) return;
+const t = ((x.clock || {}).displayValue || '') + (x.ownGoal ? ' OG' : x.penaltyKick ? ' pen' : ''); by.has(full) ? by.get(full).t.push(t) : by.set(full, { n, t: [t] }); });
+return [...by.values()].map(x => `${x.n} ${x.t.join(', ')}`);
+};
+window._lb = window._lb || {};
+try { const s = JSON.parse(localStorage.getItem('sg_lb2') || '{}'); Object.entries(s).forEach(([k, v]) => { if (v && Date.now() - v.at < 12 * 3600e3) window._lb[k] = v; }); } catch (e) {}
+/* each league is asked only when something can have changed: live = every time, soon = more often, nothing on = rarely */
+window.lbDue = function(lg) {
+const c = window._lb[lg.id]; if (!c) return true; const age = Date.now() - c.at, now = Date.now(); if (age < 4000) return false;
+if (c.list.some(m => m.state === 'in' || (m.state === 'pre' && !m.off && Date.parse(m.date) - now < 0 && now - Date.parse(m.date) < 4 * 3600e3))) return true;
+const next = Math.min(...c.list.filter(m => m.state === 'pre').map(m => Date.parse(m.date) - now), Infinity);
+return age > (next < 15 * 60e3 ? 45e3 : next < 3 * 3600e3 ? 5 * 60e3 : lg.x ? (next < 86400e3 ? 3600e3 : 12 * 3600e3) : 15 * 60e3);
+};
+window.loadLiveMatches = async function() {
+const base = window.liveLeagues.filter(l => l.id !== 'all' && !l.x), extra = window._lbExtraOn ? window.LG_EXTRA : window.LG_EXTRA.filter(l => window._lb[l.id]);
+const get = async (lg) => { if (!window.lbDue(lg)) return true; try {
+const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.id}/scoreboard`); if (!r.ok) return false; const now = Date.now();
+let L = (((await r.json()).events) || []).map(e => window.mapEspn(lg, e)); if (lg.x) L = L.filter(m => { const d = Date.parse(m.date) - now; return d > -(lg.intl ? 45 : 2) * 86400e3 && d < 21 * 86400e3; });
+window._lb[lg.id] = { at: now, list: L }; return true; } catch (e) { return false; } };
+const Q = [...base, ...extra], ok = []; await Promise.all(Array.from({ length: 6 }, async () => { while (Q.length) ok.push(await get(Q.shift())); }));
+const all = [...base, ...window.LG_EXTRA].flatMap(l => (window._lb[l.id] || { list: [] }).list), order = { in: 0, pre: 1, post: 2 };
+window.liveMatchesError = !all.length && ok.length > 0 && ok.every(x => !x);
+window.liveMatchesCache = all.filter(m => !m.off).sort((a, b) => (order[a.state] ?? 3) - (order[b.state] ?? 3) || (a.state === 'post' ? Date.parse(b.date) - Date.parse(a.date) : Date.parse(a.date) - Date.parse(b.date)));
+/* competitions with a match in the next days join the Predict page too */
+window.LG_EXTRA.forEach(l => { const on = ((window._lb[l.id] || {}).list || []).some(m => { const d = Date.parse(m.date) - Date.now(); return d > -86400e3 && d < 5 * 86400e3; }), i = window.liveLeagues.indexOf(l); if (on && i < 0) window.liveLeagues.push(l); else if (!on && i >= 0) window.liveLeagues.splice(i, 1); });
+if (Date.now() - (window._lbSave || 0) > 60000) { window._lbSave = Date.now(); try { const o = {}; window.LG_EXTRA.forEach(l => { const c = window._lb[l.id]; if (c) o[l.id] = c; }); localStorage.setItem('sg_lb2', JSON.stringify(o)); } catch (e) {} }
+const upd = document.getElementById('liveMatchesUpdated'); if (upd) upd.innerText = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+window.renderLiveMatches(); if (window.renderCommunityPulse) window.renderCommunityPulse(); window.followAlerts();
+};
+setTimeout(() => { window._lbExtraOn = 1; window.loadLiveMatches(); }, window.slowNet && window.slowNet() ? 20000 : 7000);
+window.followAlerts = function() {
+window.liveMatchesCache.forEach(m => {
+const key = `${m.state}|${m.home.score}|${m.away.score}`, prev = window._matchPrev[m.id]; window._matchPrev[m.id] = key;
+if (!prev || prev === key || !window.followedMatches.has(m.id)) return;
+const [ps, ph, pa] = prev.split('|'), line = `${m.home.name} ${m.home.score ?? 0}–${m.away.score ?? 0} ${m.away.name}`, sc = [...window.scorersOf(m, 'home'), ...window.scorersOf(m, 'away')].join(' · ');
+const t = ps === 'pre' && m.state === 'in' ? '⚽ Kick-off!' : m.state === 'post' && ps !== 'post' ? '🏁 Full time' : (+m.home.score > +ph || +m.away.score > +pa) ? '⚽ GOAL!' : ph !== String(m.home.score) || pa !== String(m.away.score) ? 'Score changed' : ''; if (!t) return;
+const url = `./#match=${m.league}:${m.id}`, body = line + (sc ? '\n⚽ ' + sc : ''); window.sgMatchBar(t, body, url);
+if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(reg => reg.showNotification(t, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'match-' + m.id, renotify: true, data: { url } })).catch(() => {});
+});
+};
+window.fetchMatchesRange = (function(b) { return async function(from, to) { const all = window.liveLeagues, x = all.filter(l => l.x); window.liveLeagues = all.filter(l => !l.x); let p1, p2 = []; try { p1 = b(from, to); if (x.length) { window.liveLeagues = x; p2 = b(from, new Date(Math.min(+to, +from + 5 * 86400e3))); } } finally { window.liveLeagues = all; } const L = [...await p1, ...await p2]; return L.sort((a, c) => Date.parse(a.date) - Date.parse(c.date)); }; })(window.fetchMatchesRange);
+window.renderLiveMatches = function() {
+const chips = document.getElementById('liveLeagueChips'), strip = document.getElementById('liveMatchesStrip'); if (!chips || !strip) return;
+const put = (el, h) => { if (el._h !== h) { const x = el.scrollLeft; el._h = h; el.innerHTML = h; el.scrollLeft = x; } }, A = window.activeLiveLeague, all = window.liveMatchesCache, live = all.filter(m => m.state === 'in').length;
+const C = [['all', live ? `🔴 Live (${live})` : 'All'], ['intl', '🌍 International'], ...window.liveLeagues.filter(l => l.id !== 'all' && !l.intl).map(l => [l.id, l.short])];
+put(chips, C.map(([id, n]) => `<button onclick="window.setLiveLeague('${id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-extrabold whitespace-nowrap ${A === id ? 'bg-white text-slate-950' : 'bg-gg-900 text-gray-300 border border-cyan-500/20'}">${escapeHTML(n)}</button>`).join(''));
+const L = (A === 'all' ? all.filter(m => !m.intl || m.state === 'in' || Math.abs(Date.parse(m.date) - Date.now()) < 3 * 86400e3) : A === 'intl' ? all.filter(m => m.intl) : all.filter(m => m.league === A)).slice(0, 24);
+if (!L.length) { put(strip, `<div class="glass-panel p-4 rounded-2xl text-xs text-gray-400 w-full text-center">${window.liveMatchesError ? `Couldn't load matches right now. <button onclick="window.loadLiveMatches()" class="text-cyan-400 font-bold underline ml-1">Try again</button>` : A === 'intl' ? 'No international matches right now. They show here on match days.' : all.length ? 'No matches in this league right now.' : 'Loading matches…'}</div>`); return; }
+put(strip, L.map(m => {
+const d = new Date(m.date), today = d.toDateString() === new Date().toDateString(), hm = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }), day = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), on = window.followedMatches.has(m.id), h = +m.home.score, a = +m.away.score, show = m.state !== 'pre';
+const row = (t, w) => `<div class="lm-t ${w ? 'w' : ''}">${t.logo ? `<img src="${escapeHTML(t.logo)}" loading="lazy" alt="">` : '<i></i>'}<span>${escapeHTML(t.name || t.abbr)}</span><b>${show ? escapeHTML(t.score ?? '') : ''}</b></div>`;
+const sc = show ? [...window.scorersOf(m, 'home'), ...window.scorersOf(m, 'away')].join(' · ') : '';
+return `<div class="lm-c ${m.state === 'in' ? 'live' : ''}" onclick="window.openLounge('${escapeHTML(m.id)}')"><div class="lm-h">${m.state === 'in' ? `<span class="on">● LIVE ${escapeHTML(m.clock || m.detail)}</span>` : m.state === 'post' ? `<span>FULL TIME${today ? '' : ' · ' + day}</span>` : `<span class="up">${today ? 'Today ' + hm : day + ' ' + hm}</span>`}</div>
+${row(m.home, show && h > a)}${row(m.away, show && a > h)}${sc ? `<div class="lm-s">⚽ ${escapeHTML(sc)}</div>` : ''}<div class="lm-f"><span>${escapeHTML(m.leagueShort)}</span><span class="go">${m.state === 'pre' ? '🎯 Predict & chat' : 'Open ›'}</span></div>
+<button class="lm-star ${on ? 'on' : ''}" aria-label="Follow match" onclick="window.toggleFollowMatch('${escapeHTML(m.id)}', event)">${on ? '★' : '☆'}</button></div>`; }).join(''));
+};
+
+/* the mixed-in cards (live scores, live TV…) are updated in their place; they were taken out and put back up to 100 times at start */
+window.sgFeedCards = (function(b) { return function(...a) {
+const box = document.getElementById('fypFeedContainer'), F = window._fg, first = box && box.querySelector('[data-post-id]'), posts = box ? box.querySelectorAll('[data-post-id]').length : 0;
+const live = (window.liveMatchesCache || []).filter(m => m.state === 'in').slice(0, 3), evs = window.liveEventsNow ? window.liveEventsNow() : [];
+const sig = JSON.stringify([posts, first && first.getAttribute('data-post-id'), live.map(m => [m.id, m.home.score, m.away.score, m.clock]), evs.map(e => [e.id, (((window._liveItems || {})[e.id] || {}).items || []).slice(0, 2).map(x => x.title)])]);
+const has = box && box.querySelector('[data-mix]'); if (has && has._sig === sig) return;
+if (has && F.open && Date.now() > F.until) { const s = box.querySelector('[data-mix="score"]'); if (s && live.length) s.innerHTML = window.mixCardHtml('score', live); box.querySelectorAll('[data-mix="event"]').forEach((el, i) => { const e = evs.slice().reverse()[i] || evs[i]; if (e && el.textContent.includes(e.title)) el.innerHTML = window.mixCardHtml('event', e); }); has._sig = sig; return; }
+const r = b.apply(this, a), n = box && box.querySelector('[data-mix]'); if (n) n._sig = sig; return r; }; })(window.sgFeedCards);
+
+window._ftC = {};
+window.fbTable = async function(lg) {
+const c = window._ftC[lg]; if (c && Date.now() - c.at < 10 * 60e3) return c.g;
+const r = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${lg}/standings`); if (!r.ok) throw new Error('table'); const j = await r.json(), src = (j.children || []).length ? j.children : j.standings ? [j] : [];
+const g = src.map(x => ({ n: x.name || '', rows: (((x.standings || {}).entries) || []).map(e => { const s = {}; (e.stats || []).forEach(z => { s[z.name] = z.displayValue; }); const t = e.team || {}; return { id: String(t.id || ''), n: t.shortDisplayName || t.displayName || '', logo: ((t.logos || [])[0] || {}).href || '', p: s.gamesPlayed, w: s.wins, d: s.ties, l: s.losses, gd: s.pointDifferential, pts: s.points, r: +s.rank || 99, z: e.note ? { c: e.note.color, t: e.note.description } : null }; }).sort((a, b) => a.r - b.r) })).filter(x => x.rows.length);
+window._ftC[lg] = { at: Date.now(), g }; return g;
+};
+window.fbTableHtml = function(groups, ids) {
+ids = (ids || []).map(String); let G = groups; if (G.length > 1 && ids.length) { const f = G.filter(g => g.rows.some(r => ids.includes(r.id))); if (f.length) G = f; }
+if (!G.length) return '<p class="text-xs text-gray-400 text-center py-8">This competition has no table (knock-out or friendly matches).</p>';
+const Z = {}; const col = (c) => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#22d3ee';
+const h = G.map(g => `${groups.length > 1 ? `<p class="ft-g">${escapeHTML(g.n)}</p>` : ''}<div class="ft-w"><table class="ft"><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>${g.rows.map((r, i) => { if (r.z) Z[r.z.t] = col(r.z.c); return `<tr class="${ids.includes(r.id) ? 'me' : ''}"><td style="${r.z ? '--z:' + col(r.z.c) : ''}">${i + 1}</td><td><div class="tm">${r.logo ? `<img src="${escapeHTML(r.logo)}" loading="lazy" alt="">` : ''}<span>${escapeHTML(r.n)}</span></div></td>${[r.p, r.w, r.d, r.l, r.gd, r.pts].map(x => `<td>${escapeHTML(x ?? '')}</td>`).join('')}</tr>`; }).join('')}</table></div>`).join('');
+return h + `<div class="ft-k">${Object.entries(Z).map(([t, c]) => `<span><i style="background:${c}"></i>${escapeHTML(t)}</span>`).join('')}</div>`;
+};
+window.paintFbTable = async function(box, lg, ids) { if (!box) return; box._lg = lg; if (!window._ftC[lg]) box.innerHTML = '<p class="text-xs text-gray-400 text-center py-8">Loading the table…</p>'; try { const g = await window.fbTable(lg); if (box._lg === lg) box.innerHTML = window.fbTableHtml(g, ids); } catch (e) { if (box._lg === lg) box.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">Couldn't load the table. Check your connection and try again.</p>`; } };
+window.openFbTables = function(lg) {
+const T = [...window.liveLeagues.filter(l => l.id !== 'all' && !l.x), ...window.LG_EXTRA.filter(l => ['uefa.europa', 'uefa.nations', 'caf.nations_qual', 'caf.champions', 'fifa.world'].includes(l.id))]; lg = lg || (T.some(l => l.id === window.activeLiveLeague) ? window.activeLiveLeague : 'eng.1');
+window.openPanel('📊 League tables', `<div id="ftTabs" class="flex gap-2 overflow-x-auto scrollbar-none pb-2">${T.map(l => `<button data-lg="${l.id}" onclick="window.pickFbTable('${l.id}')"></button>`).join('')}</div><div id="ftBox"></div>`); window.pickFbTable(lg);
+};
+window.pickFbTable = function(lg) { document.querySelectorAll('#ftTabs button').forEach(b => { const on = b.dataset.lg === lg; b.textContent = window.lgInfo(b.dataset.lg).short; b.className = `shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap ${on ? 'bg-white text-slate-950' : 'bg-gg-900 text-gray-300 border border-cyan-500/20'}`; }); window.paintFbTable(document.getElementById('ftBox'), lg); };
+
+window._xMatch = {};
+window.findMatch = (function(b) { return function(id) { return b(id) || window._xMatch[id] || null; }; })(window.findMatch);
+window.fetchMatch = async function(lg, id) { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard/${id}`); if (!r.ok) throw new Error('match'); const j = await r.json(), m = window.mapEspn(window.lgInfo(lg) || { id: lg, short: '' }, j); if (!m.home.abbr && !m.home.name) throw new Error('match'); return window._xMatch[id] = m; };
+window.predictFromLounge = function() { const m = window.lounge && window.findMatch(window.lounge.id); window.closeLounge(); if (m) window.openPredict(m.league, m.id); };
+
+window.openMatchLink = async function(lg, id) { try { if (!window.findMatch(id)) await window.fetchMatch(lg, id); window.openLounge(id); } catch (e) { window.switchView('trending'); showToast("⚠️ Couldn't open that match. Check your connection."); } };
+window.openPredict = async function(lg, id) {
+window.switchView('predict'); let m = window.findMatch(id); try { if (!m) m = await window.fetchMatch(lg, id); } catch (e) {}
+try { await window.setPredictTab('matches'); } catch (e) {}
+const t0 = Date.now(), go = async () => {
+const el = document.getElementById('pm_' + id); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('g22-glow'); setTimeout(() => el.classList.remove('g22-glow'), 3500); return; }
+if (window.predMatches.length && m && !window.predMatches.some(x => x.id === id)) { window.predMatches = [...window.predMatches, m].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)); await window.renderPredictMatches(id); }
+if (Date.now() - t0 < 12000) setTimeout(go, 250); };
+go();
+};
+window.sgGoLink = function(h) {
+h = String(h || ''); const m = h.match(/#(match|predict)=([a-z0-9._]+):(\d+)/i); if (!m && !/#scores\b/.test(h)) return false;
+try { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+if (!m) { window.switchView('trending'); setTimeout(() => window.openAllMatches(), 300); return true; }
+if (m[1] === 'match') window.openMatchLink(m[2], m[3]); else window.openPredict(m[2], m[3]); return true;
+};
+window.addEventListener('hashchange', () => window.sgGoLink(location.hash));
+(function coldLink() { const h = location.hash; if (!/^#(match|predict|scores)/.test(h)) return; const go = () => { if (!window._viewRestored) return setTimeout(go, 60); setTimeout(() => window.sgGoLink(h), 60); }; go(); })();
+/* the app is open on screen when an alert comes: show it inside the app, and a tap opens the match */
+window.sgMatchBar = function(title, body, url) {
+document.getElementById('sgMatchBar')?.remove(); const b = document.createElement('button'); b.id = 'sgMatchBar';
+b.innerHTML = `<div style="flex:1;min-width:0"><b>${escapeHTML(title)}</b><span>${escapeHTML(body).replace(/\n/g, '<br>')}</span></div><em>Open ›</em>`;
+b.onclick = () => { b.remove(); window.sgGoLink(url); }; document.body.appendChild(b); setTimeout(() => b.remove(), 9000);
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { const p = e.data && e.data.sgPush; if (p && p.title) window.sgMatchBar(p.title, p.body || '', p.url || ''); });
+/* tournament alerts: open the match itself, not only the tournament */
+window.tournMatchOf = function(n) {
+const low = String(n.text || '').toLowerCase(), t = (window.tournamentsList || []).filter(x => x && x.title && low.includes(String(x.title).toLowerCase())).sort((a, c) => c.title.length - a.title.length)[0]; if (!t) return null;
+if (/\bmatch(es)? (day|dates)|draw is out|season|promoted|relegated|crowned|title/i.test(low.replace(String(t.title).toLowerCase(), ''))) return null;
+const me = window.me(), rest = low.replace(String(t.title).toLowerCase(), ''), L = (t.matches || []).filter(m => window.tagEq(m.p1, me) || window.tagEq(m.p2, me)).map(m => ({ m, o: window.tagEq(m.p1, me) ? m.p2 : m.p1 })).filter(x => x.o && !/^(open spot|__bye__)$/i.test(x.o) && (window.tagEq(x.o, n.fromUser || '') || rest.includes(String(x.o).toLowerCase()) || rest.includes(String(window.dnText(x.o)).toLowerCase())));
+const re = /result|changed|undid|rejected/.test(rest), pick = L.find(x => window.isPlayedM(x.m) === re) || L[0]; return pick ? { t, m: pick.m } : null;
+};
+window.openNotification = (function(b) {
+return function(id) {
+const n = (window.notifList || []).find(x => x.id === id) || (window._notifOne && window._notifOne.id === id ? window._notifOne : null);
+try { if (n && n.type === 'tournament' && !n.postId) { const x = window.tournMatchOf(n); if (x) { window.closeNotifications && window.closeNotifications(); n.read = true; if (n.id) updateDoc(doc(window.db, 'notifications', n.id), { read: true }).catch(() => {}); window.updateNotifBadge && window.updateNotifBadge(); window.switchView('tournaments'); window.fxOpenMatch(x.t.id, x.m.id); return; } } } catch (e) { console.warn(e); }
+return b(id);
+};
+})(window.openNotification);
+try { const c = window.NP_CATS.find(x => x[0] === 'goals'); if (c) c[1] = '⚽ Big matches: goals & scorers, full time, "who wins?"'; } catch (e) {}
+
+window._trAll = false;
+window.renderTrendingTopicsList = function(box) {
+const L = window.sgTrendTopics(); window._trList = L;
+const pic = (t) => { for (const r of t.refs) { const v = r.k === 'v' ? r.v.vid : r.k === 'n' ? r.it.y : ''; if (v) return `https://i.ytimg.com/vi/${encodeURIComponent(v)}/mqdefault.jpg`; } return ''; };
+const cnt = (t) => t.posts >= t.n / 2 ? `${t.n} posts` : `${t.n} stories & videos`, show = window._trAll ? L : L.slice(0, 8);
+const h = !L.length ? '<p class="text-xs text-gray-400 text-center py-4">Trends are loading…</p>' : `<div class="tr-h"><h3>Trending</h3><span>What people talk about now</span></div>` + show.map((t, i) => { const p = pic(t);
+return !i ? `<button class="tr-top" onclick="window.openTrendTopic(0)">${p ? `<img src="${p}" alt="">` : ''}<span class="sh"></span><span class="in"><span class="c block">#1 · ${escapeHTML(t.ctx)}</span><span class="t block">${escapeHTML(t.label)}</span><span class="n block">${cnt(t)}</span></span></button>`
+: `<div class="tr-r" onclick="window.openTrendTopic(${i})"><span class="k">${i + 1}</span><div class="b"><p class="t">${escapeHTML(t.label)}</p><p class="n">${escapeHTML(t.ctx)} · ${cnt(t)}</p></div>${p ? `<img src="${p}" loading="lazy" alt="">` : ''}<button aria-label="More" onclick="event.stopPropagation(); window.trendMenu(${i})">⋯</button></div>`; }).join('') + (L.length > 8 ? `<button class="tr-m" onclick="window._trAll=!window._trAll; window.renderTrendingTopics()">${window._trAll ? 'Show less' : 'Show more'}</button>` : '');
+if (box._h === h && box.firstChild) return; box._h = h; box.innerHTML = h;
+};
+(function trendPlaces() {
+const v = document.getElementById('view-trending'); if (!v) return; const top = (el) => { while (el && el.parentElement !== v) el = el.parentElement; return el; };
+top(document.getElementById('globalSearchInput'))?.classList.add('g22-search'); top(document.getElementById('liveMatchesStrip'))?.classList.add('g22-live');
+const u = document.getElementById('liveMatchesUpdated'); if (u && !document.getElementById('fbTablesBtn')) u.insertAdjacentHTML('afterend', '<button id="fbTablesBtn" onclick="window.openFbTables()" class="px-3 py-1.5 rounded-full text-[11px] font-black text-cyan-300 bg-gg-900 border border-cyan-500/30">📊 Tables</button>');
+})();
+(function mcCss() { const s = document.createElement('style'); s.textContent = `
+#loungeEvents{display:none!important}
+.mc-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:none;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.1)}.mc-tabs::-webkit-scrollbar{display:none}
+.mc-tabs button{flex:none;padding:10px 11px;font-size:13px;font-weight:800;color:#94a3b8;border-bottom:3px solid transparent}.mc-tabs button.on{color:#fff;border-color:#22d3ee}
+#mcPane{flex:1;overflow-y:auto;padding:12px 12px 32px}
+.mc-hd{border-radius:20px;padding:14px 10px 12px;background:linear-gradient(135deg,#0b1f3d,#1c1140);border:1px solid rgba(34,211,238,.25)}.mc-hd.live{border-color:#ff2d95}
+.mc-hr{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.mc-tm{width:34%;text-align:center}.mc-tm img{width:46px;height:46px;object-fit:contain;margin:0 auto}.mc-tm p{font-size:13px;font-weight:900;color:#fff;margin-top:6px;line-height:1.15}
+.mc-md{flex:1;text-align:center}.mc-md .s{font-size:34px;line-height:1;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}.mc-md .st{font-size:12px;font-weight:900;margin-top:6px;color:#94a3b8}.mc-md .st.on{color:#ff2d95}.mc-md .st.up{color:#22d3ee}.mc-md .ht{font-size:11px;font-weight:700;color:#94a3b8;margin-top:3px}
+.mc-gl{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.45}.mc-gl div{flex:1}.mc-gl div:last-child{text-align:right}
+.mc-h{font-size:14px;font-weight:900;color:#fff;margin:18px 2px 8px}.mc-h:first-child{margin-top:2px}
+.mc-ev{display:flex;align-items:flex-start;gap:9px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06)}.mc-ev.a{flex-direction:row-reverse;text-align:right}.mc-ev .m{width:46px;flex:none;font-size:12px;font-weight:900;color:#22d3ee}.mc-ev .i{flex:none;width:20px;text-align:center;font-size:14px}.mc-ev b{display:block;font-size:13px;font-weight:800;color:#fff}.mc-ev span.x{display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-top:1px}
+.mc-dv{text-align:center;font-size:11px;font-weight:900;color:#94a3b8;padding:8px;background:rgba(255,255,255,.04);border-radius:10px;margin:6px 0}
+.mc-st{padding:9px 2px}.mc-st .r{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#fff}.mc-st .r em{font-style:normal;font-size:12px;font-weight:700;color:#cbd5e1}.mc-st .bar{display:flex;gap:4px;margin-top:6px}.mc-st .bar i{height:6px;border-radius:9px;min-width:3px}
+.mc-pitch{position:relative;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#0d4a34 0 9%,#0f533a 9% 18%);border:1px solid rgba(255,255,255,.18);padding:10px 2px}.mc-pitch:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px solid rgba(255,255,255,.35)}.mc-pitch:after{content:'';position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border:1.5px solid rgba(255,255,255,.35);border-radius:99px}
+.mc-half{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-around;height:310px}.mc-half.a{flex-direction:column-reverse}.mc-row{display:flex;justify-content:space-around}
+.mc-p{width:66px;text-align:center;position:relative}.mc-p u{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto;border-radius:99px;text-decoration:none;font-size:12px;font-weight:900;color:#0b0f24;background:#22d3ee;border:2px solid #fff}.mc-half.a .mc-p u{background:#c4a1ff}.mc-p span{display:block;font-size:10.5px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;text-shadow:0 1px 3px #000}.mc-p em{position:absolute;right:2px;top:-6px;font-style:normal;font-size:11px;letter-spacing:-2px}
+.mc-fl{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#fff;margin:2px 4px 8px}.mc-fl span{color:#94a3b8}
+.mc-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mc-pl{display:flex;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);width:100%;text-align:left;font-size:12px;font-weight:700;color:#e2e8f0}.mc-pl i{width:20px;flex:none;font-style:normal;color:#94a3b8;font-weight:900;text-align:center}.mc-pl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-k{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:700;color:#94a3b8}.mc-k b{color:#fff;text-align:right}
+.mc-fm{display:flex;gap:4px}.mc-fm i{width:22px;height:22px;border-radius:7px;font-style:normal;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;color:#fff;background:#475569}.mc-fm .W{background:#0e9f6e}.mc-fm .L{background:#be185d}
+.mc-g{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:700;color:#e2e8f0;width:100%;text-align:left}.mc-g .d{width:52px;flex:none;font-size:10px;color:#94a3b8}.mc-g .d.on{color:#ff2d95;font-weight:900}.mc-g .c{flex:1;min-width:0}.mc-g .c div{display:flex;align-items:center;gap:7px;padding:2px 0}.mc-g .c span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-g .c img{width:18px;height:18px;object-fit:contain}.mc-g .c b{color:#fff;font-size:14px;font-weight:900}.mc-g .w{color:#fff;font-weight:900}
+.am-l{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;color:#fff;padding:14px 2px 4px}.am-l span{font-size:11px;color:#94a3b8}
+.am-d{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.am-d button{flex:none;min-width:56px;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.05)}.am-d button.on{background:#22d3ee;color:#0b0f24}
+.am-s{flex:none;width:32px;height:40px;font-size:16px;color:#94a3b8}.am-s.on{color:#22d3ee}`; document.head.appendChild(s); })();
+
+window.mcE = (x) => escapeHTML(x == null ? '' : String(x));
+window.mcLogo = (t) => t.logo ? `<img src="${window.mcE(t.logo)}" alt="" loading="lazy">` : '<i style="width:18px;flex:none"></i>';
+window.mcOf = (id) => (window._mc || {})[id];
+/* everything about one match, made small (the feed is ~400 KB; only what we show is kept) */
+window.mcLoad = async function(m) {
+const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${m.league || 'all'}/summary?event=${m.id}`); if (!r.ok) throw new Error('summary'); const s = await r.json(), H = ((s.header || {}).competitions || [])[0] || {}, side = (id) => String(id) === String(((H.competitors || []).find(c => c.homeAway === 'home') || {}).id || m.home.id) ? 'h' : 'a';
+const lg = (s.header || {}).league || {}; if (lg.slug && m.league === 'all') m.league = lg.slug;
+const C = {}; (H.competitors || []).forEach(c => { C[c.homeAway === 'home' ? 'h' : 'a'] = { sc: c.score, ls: (c.linescores || []).map(x => x.displayValue), rec: ((c.record || []).find(x => x.type === 'total') || {}).displayValue || '', form: c.form || '' }; });
+const ev = (e) => ({ t: (e.type || {}).text || '', m: (e.clock || {}).displayValue || '', s: e.team ? (e.team.id ? side(e.team.id) : e.team.displayName) : '', p: (e.participants || []).map(p => (p.athlete || {}).displayName).filter(Boolean), g: !!e.scoringPlay, so: !!e.shootout });
+const ST = {}; (((s.boxscore || {}).teams) || []).forEach(t => { const o = {}; (t.statistics || []).forEach(x => { o[x.name] = x.displayValue; }); ST[t.homeAway === 'home' ? 'h' : 'a'] = o; });
+const RO = {}; (s.rosters || []).forEach(t => { RO[t.homeAway === 'home' ? 'h' : 'a'] = { f: t.formation || '', L: (t.roster || []).map(p => ({ n: (p.athlete || {}).displayName || '', j: p.jersey || '', pos: (p.position || {}).abbreviation || '', st: !!p.starter, in: !!(p.subbedIn && (p.subbedIn === true || p.subbedIn.didSub)), out: !!(p.subbedOut && (p.subbedOut === true || p.subbedOut.didSub)), x: (p.stats || []).filter(z => +z.value && z.name !== 'appearances').map(z => [z.name, z.displayName, z.displayValue]) })) }; });
+const F = {}; (s.lastFiveGames || []).forEach(t => { F[side((t.team || {}).id)] = (t.events || []).map(e => ({ d: e.gameDate, r: e.gameResult || '', at: e.atVs === '@', o: (e.opponent || {}).displayName || '', logo: (e.opponent || {}).logo || '', h: e.homeTeamScore, a: e.awayTeamScore, c: e.competitionName || '' })); });
+const HH = (((s.seasonseries || []).find(x => x.type === 'head-to-head') || {}).events || []).map(e => { const h = (e.competitors || []).find(c => c.homeAway === 'home') || {}, a = (e.competitors || []).find(c => c.homeAway === 'away') || {}; return { d: e.date, c: e.competitionName || '', h: { n: (h.team || {}).displayName, id: (h.team || {}).id, logo: (h.team || {}).logo || (((h.team || {}).logos || [])[0] || {}).href, s: h.score }, a: { n: (a.team || {}).displayName, id: (a.team || {}).id, logo: (a.team || {}).logo || (((a.team || {}).logos || [])[0] || {}).href, s: a.score } }; });
+const LD = {}; (s.leaders || []).forEach(t => { LD[side((t.team || {}).id)] = (t.leaders || []).map(l => ({ k: l.name, n: l.displayName, L: (l.leaders || []).slice(0, 2).map(q => ({ n: (q.athlete || {}).displayName, v: ((q.displayValue || '').match(/(\d+)\s*$/) || [])[1] || '' })) })); });
+const G = s.gameInfo || {}, V = G.venue || {};
+return (window._mc = window._mc || {})[m.id] = { at: Date.now(), lg: lg.name || '', C, ST, RO, F, HH, LD, K: (s.keyEvents || []).map(ev), P: (s.commentary || []).filter(c => c.play).map(c => ev({ ...c.play, clock: c.play.clock || c.time })), venue: V.fullName || '', city: [(V.address || {}).city, (V.address || {}).country].filter(Boolean).join(', '), crowd: +G.attendance || 0, ref: ((G.officials || [])[0] || {}).displayName || '' };
+};
+window.matchScoreHtml = function(m) {
+if (!m) return ''; const E = window.mcE, D = window.mcOf(m.id), live = m.state === 'in', d = new Date(m.date), today = d.toDateString() === new Date().toDateString(), tm = (t) => `<div class="mc-tm">${window.mcLogo(t)}<p>${E(t.name || t.abbr)}</p></div>`;
+const ht = D && m.state !== 'pre' && D.C.h && D.C.a && D.C.h.ls.length > 1 ? `Half time ${E(D.C.h.ls[0])}–${E(D.C.a.ls[0])}` : '';
+const left = Date.parse(m.date) - Date.now(), cd = left > 0 && left < 86400e3 ? `Starts in ${left > 3600e3 ? Math.floor(left / 3600e3) + ' h ' : ''}${Math.floor(left % 3600e3 / 60000)} min` : '';
+const g = (s) => window.scorersOf(m, s).map(x => '⚽ ' + E(x)).join('<br>'), gh = g('home'), ga = g('away');
+return `<div class="mc-hd ${live ? 'live' : ''}"><div class="mc-hr">${tm(m.home)}<div class="mc-md">${m.state === 'pre' ? `<p class="s" style="font-size:21px;white-space:nowrap">${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p><p class="st up">${today ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</p><p class="ht">${cd}</p>` : `<p class="s">${E(m.home.score ?? 0)}–${E(m.away.score ?? 0)}</p><p class="st ${live ? 'on' : ''}">${live ? '● ' + E(/half/i.test(m.detail) || m.detail === 'HT' ? 'Half time' : m.clock || m.detail || 'Live') : m.off ? E(m.detail) : /pen/i.test(m.detail) ? 'After penalties' : /AET/i.test(m.detail) ? 'After extra time' : 'Full time'}</p><p class="ht">${ht}</p>`}</div>${tm(m.away)}</div>${gh || ga ? `<div class="mc-gl"><div>${gh}</div><div>${ga}</div></div>` : ''}</div>`;
+};
+/* our own words for each kind of event */
+window.mcLine = function(e, m) {
+const T = e.s === 'h' ? m.home.name : e.s === 'a' ? m.away.name : e.s || '', [a, b] = e.p, t = e.t, r = (i, x, y) => ({ i, x, y: y || '' });
+if (e.g || /^Goal|Own Goal|Penalty - Scored/i.test(t)) return r('⚽', a || 'Goal', [/own/i.test(t) ? 'Own goal' : /penalty/i.test(t) ? 'Penalty' : /header/i.test(t) ? 'Header' : /free/i.test(t) ? 'Free kick' : 'Goal', b && !/own/i.test(t) ? 'assist ' + b : ''].filter(Boolean).join(' · '));
+if (/Yellow Red|Second Yellow/i.test(t)) return r('🟨🟥', a || T, 'Second yellow, sent off'); if (/Red Card/i.test(t)) return r('🟥', a || T, 'Red card'); if (/Yellow Card/i.test(t)) return r('🟨', a || T, 'Yellow card');
+if (/Substitution/i.test(t)) return r('🔁', a || T, b ? 'on for ' + b : 'comes on'); if (/Penalty - (Saved|Missed)|Penalty Missed/i.test(t)) return r('❌', a || T, 'Penalty ' + (/saved/i.test(t) ? 'saved' : 'missed'));
+if (/VAR|Review/i.test(t)) return r('📺', 'VAR check', /cancel|deleted|disallow/i.test(t) ? 'Decision changed' : T); if (/On Target/i.test(t)) return r('🎯', a || T, 'Shot on target'); if (/Off Target/i.test(t)) return r('💨', a || T, 'Shot goes wide'); if (/Blocked/i.test(t)) return r('🧱', a || T, 'Shot blocked'); if (/Woodwork/i.test(t)) return r('🥅', a || T, 'Hits the woodwork!');
+if (/Corner/i.test(t)) return r('🚩', 'Corner', T); if (/Offside/i.test(t)) return r('✋', a || T, 'Offside'); if (/Foul|Handball/i.test(t)) return r('⚠️', a || T, /hand/i.test(t) ? 'Handball' : b ? 'Foul on ' + b : 'Foul'); return null;
+};
+window.mcPeriod = (t) => /^Kickoff/i.test(t) ? 'Kick-off' : /^Halftime/i.test(t) ? 'Half time' : /Start 2nd/i.test(t) ? 'Second half' : /End Regular/i.test(t) ? 'End of 90 minutes' : /Start Extra/i.test(t) ? 'Extra time' : /Start Shootout/i.test(t) ? 'Penalty shoot-out' : '';
+window.mcEvents = function(L, m) { return L.map(e => { const p = window.mcPeriod(e.t); if (p) return `<div class="mc-dv">${p}</div>`; const x = window.mcLine(e, m); if (!x) return ''; return `<div class="mc-ev ${e.s === 'a' || e.s === m.away.name ? 'a' : ''}"><span class="m">${window.mcE(e.m)}</span><span class="i">${x.i}</span><div><b>${window.mcE(x.x)}</b><span class="x">${window.mcE(x.y)}</span></div></div>`; }).join(''); };
+window.mcNone = (t) => `<p class="text-sm text-gray-400 text-center py-10">${t}</p>`;
+window.mcForm = (L) => `<span class="mc-fm">${(L || []).slice().sort((a, b) => Date.parse(a.d) - Date.parse(b.d)).map(x => `<i class="${/^[WLD]$/.test(x.r) ? x.r : ''}">${window.mcE(x.r)}</i>`).join('')}</span>`;
+window.mcView = {
+info(m, D) {
+const E = window.mcE, ev = window.mcEvents(D.K.filter(e => !e.so), m), so = D.K.filter(e => e.so), k = (a, b) => b ? `<div class="mc-k"><span>${a}</span><b>${b}</b></div>` : '', d = new Date(m.date);
+const s = D.ST.h && D.ST.a && m.state !== 'pre' ? window.mcStat('Possession', D.ST.h.possessionPct, D.ST.a.possessionPct, '%') + window.mcStat('Shots', D.ST.h.totalShots, D.ST.a.totalShots) + window.mcStat('On target', D.ST.h.shotsOnTarget, D.ST.a.shotsOnTarget) : '';
+const ld = m.state === 'pre' && (D.LD.h || D.LD.a) ? ['goalsLeaders', 'assistsLeaders'].map(key => { const f = (L) => ((L || []).find(x => x.k === key) || { L: [] }).L.map(q => `<div class="mc-pl"><span>${E(q.n)}</span><b>${E(q.v)}</b></div>`).join(''); const a = f(D.LD.h), b = f(D.LD.a); return a || b ? `<p class="mc-h">${key === 'goalsLeaders' ? 'Top scorers this season' : 'Most assists this season'}</p><div class="mc-2"><div>${a}</div><div>${b}</div></div>` : ''; }).join('') : '';
+const pre = m.state === 'pre' ? `<button onclick="window.predictFromLounge()" class="w-full py-3 mb-3 rounded-2xl text-sm font-black text-slate-950" style="background:linear-gradient(90deg,#22d3ee,#a855f7,#ff2d95)">🎯 Who wins? Make your prediction</button>` : '';
+return pre + (ev ? `<p class="mc-h">Match events</p>${ev}` : m.state !== 'pre' ? window.mcNone('No events yet.') : '') + (so.length ? `<p class="mc-h">Penalty shoot-out</p>${so.map(e => `<div class="mc-ev ${e.s === 'a' ? 'a' : ''}"><span class="i">${e.g ? '✅' : '❌'}</span><div><b>${E(e.p[0] || '')}</b></div></div>`).join('')}` : '') + (s ? `<p class="mc-h">Quick stats</p>${s}` : '') + ld
++ (D.F.h || D.F.a ? `<p class="mc-h">Last matches</p>${k(E(m.home.name), window.mcForm(D.F.h))}${k(E(m.away.name), window.mcForm(D.F.a))}` : '')
++ `<p class="mc-h">Match info</p>${k('Competition', E(D.lg || m.leagueShort))}${k('Kick-off', E(d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })))}${k('Stadium', E(D.venue))}${k('City', E(D.city))}${k('Attendance', D.crowd ? D.crowd.toLocaleString() : '')}${k('Referee', E(D.ref))}`;
+},
+line(m, D) {
+const E = window.mcE, h = D.RO.h, a = D.RO.a; if (!h || !a || !h.L.length || !a.L.length) return window.mcNone(m.state === 'pre' ? 'Line-ups come out about 1 hour before kick-off.' : 'No line-ups for this match.');
+const mk = (p) => p.x.map(z => z[0]).reduce((s, n) => s + (n === 'totalGoals' ? '⚽'.repeat(Math.min(3, +(p.x.find(q => q[0] === n) || [])[2] || 1)) : n === 'goalAssists' ? '👟' : n === 'yellowCards' ? '🟨' : n === 'redCards' ? '🟥' : ''), '') + (p.out ? '🔻' : p.in ? '🔺' : '');
+const last = (n) => n.split(' ').slice(-1)[0], dep = (p) => { const x = p.pos.replace(/-[LR]$/, ''); return /^G/.test(x) ? 0 : /^(CD|CB|LB|RB|SW|D)$/.test(x) ? 1 : /WB$/.test(x) ? 1.4 : /^DM/.test(x) ? 2 : /^(CM|LM|RM|M)$/.test(x) ? 3 : /^AM/.test(x) ? 4 : /W$/.test(x) ? 4.4 : 5; }, sd = (p) => (/^L/.test(p.pos) ? -2 : /^R/.test(p.pos) ? 2 : 0) + (/-L$/.test(p.pos) ? -1 : /-R$/.test(p.pos) ? 1 : 0);
+const half = (R, s) => { const S = R.L.map((p, i) => ({ ...p, i })).filter(p => p.st).sort((x, y) => dep(x) - dep(y)), nums = R.f.split('-').map(Number), rows = [S.slice(0, 1)]; let k = 1; if (nums.reduce((x, y) => x + y, 0) === 10) nums.forEach(n => { rows.push(S.slice(k, k + n)); k += n; }); else [1, 2, 3, 4, 5].forEach(d => { const r = S.slice(1).filter(p => Math.floor(dep(p)) === d); if (r.length) rows.push(r); });
+return `<div class="mc-half ${s}">${rows.map(r => `<div class="mc-row">${r.sort((x, y) => (sd(x) - sd(y)) * (s === 'a' ? 1 : -1)).map(p => `<button class="mc-p" onclick="window.mcPlayer('${m.id}','${s}',${p.i})"><u>${E(p.j)}</u><em>${mk(p)}</em><span>${E(last(p.n))}</span></button>`).join('')}</div>`).join('')}</div>`; };
+const bench = (R, s) => R.L.map((p, i) => ({ ...p, i })).filter(p => !p.st).sort((x, y) => y.in - x.in).map(p => `<button class="mc-pl" onclick="window.mcPlayer('${m.id}','${s}',${p.i})"><i>${E(p.j)}</i><span>${E(p.n)}</span><b>${mk(p)}</b></button>`).join('');
+return `<div class="mc-fl"><b>${E(m.home.name)}</b><span>${E(h.f)}</span></div><div class="mc-pitch">${half(h, 'h')}${half(a, 'a')}</div><div class="mc-fl" style="margin-top:8px"><b>${E(m.away.name)}</b><span>${E(a.f)}</span></div><p class="text-[11px] text-gray-400 text-center">Tap a player for his numbers · 👟 assist · 🔺 came on · 🔻 went off</p><p class="mc-h">Substitutes</p><div class="mc-2"><div>${bench(h, 'h')}</div><div>${bench(a, 'a')}</div></div>`;
+},
+stat(m, D) {
+const h = D.ST.h, a = D.ST.a; if (!h || !a || m.state === 'pre' || h.possessionPct == null && h.totalShots == null) return window.mcNone(m.state === 'pre' ? 'Stats start at kick-off.' : 'No stats for this match.');
+const T = [['Attack', [['Possession', 'possessionPct', '%'], ['Shots', 'totalShots'], ['Shots on target', 'shotsOnTarget'], ['Shots blocked', 'blockedShots'], ['Corners', 'wonCorners'], ['Offsides', 'offsides']]], ['Passing', [['Passes', 'totalPasses'], ['Good passes', 'accuratePasses'], ['Crosses', 'totalCrosses'], ['Good crosses', 'accurateCrosses'], ['Long balls', 'totalLongBalls']]], ['Defence', [['Tackles', 'totalTackles'], ['Interceptions', 'interceptions'], ['Clearances', 'totalClearance'], ['Keeper saves', 'saves']]], ['Discipline', [['Fouls', 'foulsCommitted'], ['Yellow cards', 'yellowCards'], ['Red cards', 'redCards']]]];
+return `<div class="mc-fl"><b style="color:#22d3ee">${window.mcE(m.home.name)}</b><b style="color:#c4a1ff">${window.mcE(m.away.name)}</b></div>` + T.map(([t, L]) => { const r = L.map(([n, k, u]) => window.mcStat(n, h[k], a[k], u)).join(''); return r ? `<p class="mc-h">${t}</p>${r}` : ''; }).join('');
+},
+feed(m, D) { const L = D.P.length ? D.P : D.K, h = window.mcEvents(L.slice().reverse(), m); return h || window.mcNone(m.state === 'pre' ? 'The live feed starts at kick-off.' : 'No live feed for this match.'); },
+h2h(m, D) {
+const E = window.mcE, day = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' }), W = { h: 0, d: 0, a: 0 };
+D.HH.forEach(x => { const s = +x.h.s - +x.a.s; if (!s) W.d++; else W[String((s > 0 ? x.h : x.a).id) === String(m.home.id) ? 'h' : 'a']++; });
+const row = (t, w) => `<div class="${w ? 'w' : ''}">${window.mcLogo(t)}<span>${E(t.n)}</span><b>${E(t.s)}</b></div>`, HH = D.HH.map(x => `<div class="mc-g"><span class="d">${day(x.d)}</span><div class="c">${row(x.h, +x.h.s > +x.a.s)}${row(x.a, +x.a.s > +x.h.s)}</div></div>`).join('');
+const f = (L, n) => (L || []).length ? `<p class="mc-h">${E(n)}: last ${L.length}</p>` + L.slice().sort((x, y) => Date.parse(y.d) - Date.parse(x.d)).map(x => `<div class="mc-g"><span class="d">${day(x.d)}</span><div class="c"><div>${window.mcLogo(x)}<span>${x.at ? 'at' : 'vs'} ${E(x.o)}</span><b>${E(x.h)}–${E(x.a)}</b></div></div>${window.mcForm([x])}</div>`).join('') : '';
+return (HH ? `<p class="mc-h">Last meetings</p><div class="mc-k"><b>${E(m.home.name)} ${W.h}</b><b>Draws ${W.d}</b><b>${E(m.away.name)} ${W.a}</b></div>${HH}` : '') + f(D.F.h, m.home.name) + f(D.F.a, m.away.name) || window.mcNone('No past matches found.');
+}
+};
+window.mcStat = function(n, h, a, u) { if (h == null || a == null) return ''; const x = parseFloat(h) || 0, y = parseFloat(a) || 0, p = x + y ? x / (x + y) * 100 : 50; return `<div class="mc-st"><div class="r"><span>${window.mcE(Math.round(x))}${u || ''}</span><em>${n}</em><span>${window.mcE(Math.round(y))}${u || ''}</span></div><div class="bar"><i style="flex:${p.toFixed(1)};background:#22d3ee;opacity:${x >= y ? 1 : .45}"></i><i style="flex:${(100 - p).toFixed(1)};background:#c4a1ff;opacity:${y >= x ? 1 : .45}"></i></div></div>`; };
+window.mcPlayer = function(id, s, i) {
+const D = window.mcOf(id), m = window.findMatch(id), p = D && D.RO[s] && D.RO[s].L[i]; if (!p) return; const ev = D.K.filter(e => e.p.includes(p.n)).map(e => { const x = window.mcLine(e, m); return x ? `<div class="mc-k"><span>${window.mcE(e.m)}</span><b>${x.i} ${window.mcE(e.p[0] === p.n ? x.y : 'with ' + e.p[0])}</b></div>` : ''; }).join('');
+let el = document.getElementById('mcPl'); if (!el) { el = document.createElement('div'); el.id = 'mcPl'; el.style.cssText = 'position:fixed;inset:0;z-index:262;background:rgba(2,5,11,.7);display:flex;align-items:flex-end;justify-content:center'; el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) el.remove(); }; document.body.appendChild(el); }
+el.innerHTML = `<div style="width:100%;max-width:520px;max-height:75vh;overflow-y:auto;background:#0b1630;border-radius:24px 24px 0 0;padding:18px 16px 28px"><div style="display:flex;align-items:center;justify-content:space-between"><div><p style="font-size:18px;font-weight:900;color:#fff">${window.mcE(p.n)}</p><p style="font-size:12px;font-weight:700;color:#94a3b8">#${window.mcE(p.j)} · ${window.mcE((s === 'h' ? m.home : m.away).name)}${p.st ? '' : ' · substitute'}</p></div><button data-x style="width:40px;height:40px;border-radius:12px;background:#16264a;color:#fff" aria-label="Close">✕</button></div>${ev}${p.x.map(z => `<div class="mc-k"><span>${window.mcE(z[1])}</span><b>${window.mcE(z[2])}</b></div>`).join('') || (ev ? '' : window.mcNone('No numbers for this player yet.'))}</div>`;
+};
+window.MC_TABS = [['info', 'Summary'], ['line', 'Line-ups'], ['stat', 'Stats'], ['feed', 'Live feed'], ['table', 'Table'], ['h2h', 'H2H'], ['chat', '💬 Chat']];
+window.loungeTab = function(k) {
+if (k === 0) k = 'chat'; if (k === 1) k = 'table'; const L = window.lounge; if (!L) return; L.tab = k;
+document.querySelectorAll('#loungeTabs button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+const chat = k === 'chat', P = document.getElementById('mcPane'); [document.getElementById('loungeMsgs'), document.getElementById('loungeQuick'), document.getElementById('loungeInput').parentElement].forEach(x => x.style.display = chat ? '' : 'none'); P.style.display = chat ? 'none' : ''; P._h = ''; P.scrollTop = 0;
+if (chat) { const b = document.getElementById('loungeMsgs'); b.scrollTop = b.scrollHeight; } window.mcPaint();
+};
+window.mcPaint = function() {
+const L = window.lounge, m = L && window.findMatch(L.id), P = document.getElementById('mcPane'); if (!m || !P) return; const sc = document.getElementById('loungeScore'), sh = window.matchScoreHtml(m); if (sc._h !== sh) { sc._h = sh; sc.innerHTML = sh; }
+if (L.tab === 'chat') return; const D = window.mcOf(m.id);
+if (L.tab === 'table') { if (P._t !== m.id || !P._h) { P._t = m.id; P._h = 'table'; if (m.league === 'all') { P.innerHTML = window.mcNone('Loading the table…'); P._h = ''; } else window.paintFbTable(P, m.league, [m.home.id, m.away.id]); } return; }
+P._lg = ''; const h = D ? window.mcView[L.tab](m, D) : L.err ? window.mcNone('Couldn\'t load the match details. Trying again…') : window.mcNone('Loading…'); if (P._h !== h) { const y = P.scrollTop; P._h = h; P.innerHTML = h; P.scrollTop = y; }
+};
+/* called when the page opens and every 30 s while a match is live: the small score file each time, the big one when a goal/card came or once a minute */
+window.renderMatchEvents = async function(id) {
+const m0 = window.findMatch(id), L = window.lounge; if (!m0 || !L || L.id !== id) return; let m = m0;
+try { m = await window.fetchMatch(m0.league || 'all', id); if (m0.league !== 'all') m.leagueShort = m0.leagueShort; } catch (e) {} if (window.lounge !== L) return; window.mcPaint();
+const D = window.mcOf(id), key = `${m.state}|${m.home.score}|${m.away.score}|${(m.details || []).length}`; if (D && L.key === key && Date.now() - D.at < (m.state === 'in' ? 55e3 : 10 * 60e3)) return;
+try { await window.mcLoad(m); L.key = key; L.err = 0; } catch (e) { L.err = 1; } if (window.lounge === L) window.mcPaint();
+};
+window.findMatch = (function(b) { return function(id) { const x = window._xMatch[id], c = b(id); if (x && c && x !== c && x._at && Date.now() - x._at < 60000) return x; return c || x || (window._am && window._am.idx && window._am.idx[id]) || null; }; })(window.findMatch);
+window.fetchMatch = (function(b) { return async function(lg, id) { const m = await b(lg, id); m._at = Date.now(); return m; }; })(window.fetchMatch);
+window.openLounge = (function(b) {
+return function(id) {
+const s0 = document.getElementById('loungeScore'), msgs = document.getElementById('loungeMsgs'); if (s0) s0._h = ''; document.getElementById('loungeTabs')?.remove(); document.getElementById('mcPane')?.remove(); document.getElementById('mcPl')?.remove();
+msgs.insertAdjacentHTML('beforebegin', `<div id="loungeTabs" class="mc-tabs">${window.MC_TABS.map(([k, n]) => `<button data-k="${k}" onclick="window.loungeTab('${k}')">${n}</button>`).join('')}</div>`); msgs.insertAdjacentHTML('afterend', '<div id="mcPane"></div>');
+const r = b(id), m = window.findMatch(id); if (!window.lounge || !m) return r;
+const ttl = document.getElementById('loungeSub').previousElementSibling; if (ttl) ttl.textContent = `${m.home.name || m.home.abbr} vs ${m.away.name || m.away.abbr}`; document.getElementById('loungeSub').innerText = m.leagueShort || ''; window.loungeTab('info'); return r;
+};
+})(window.openLounge);
+window.closeLounge = (function(b) { return function(...a) { document.getElementById('mcPl')?.remove(); return b.apply(this, a); }; })(window.closeLounge);
+
+window._am = { d: 0, f: 'all', idx: {}, c: {} };
+window.AM_TOP = [/world cup/i, /champions league/i, /afcon|africa cup|african/i, /euro\b|european championship/i, /nations league/i, /premier league$/i, /^english premier/i, /laliga$/i, /^serie a|italian serie a/i, /^bundesliga|german bundesliga/i, /ligue 1/i, /europa/i, /copa|friendly/i, /cup|coupe|coppa|pokal/i];
+window.openAllMatches = function() {
+window._am.d = 0; window.openPanel('⚽ All matches', '<div id="amBox"><div class="am-d" id="amDays"></div><div class="flex gap-2 pb-1" id="amF"></div><div id="amL"></div></div>'); window.amGo(0); setTimeout(() => document.querySelector('#amDays .on')?.scrollIntoView({ block: 'nearest', inline: 'center' }), 60);
+};
+window.amGo = function(d) { window._am.d = d; const l = document.getElementById('amL'); if (l) { l._h = ''; l.innerHTML = window.mcNone('Loading matches…'); } window.amPaint(); window.amLoad(); };
+window.amLoad = async function() {
+const A = window._am, d = A.d, day = new Date(Date.now() + d * 86400e3), key = `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, '0')}${String(day.getDate()).padStart(2, '0')}`, c = A.c[key]; if (c && Date.now() - c.at < (c.live ? 25e3 : 5 * 60e3)) return window.amPaint(); if (A.busy === key) return; A.busy = key;
+try { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${key}&limit=400`); if (!r.ok) throw new Error('all'); const L = ((await r.json()).events || []).map(e => { const lg = ((e.competitions || [])[0] || {}).altGameNote || 'Other', id = (String(e.uid || '').match(/l:(\d+)/) || [])[1], m = window.mapEspn({ id: 'all', short: lg.split(',')[0] }, e); m.grp = lg.split(',')[0]; m.rnd = lg.split(',').slice(1).join(',').trim(); const known = (window.liveMatchesCache || []).find(x => x.id === m.id); if (known) m.league = known.league; A.idx[m.id] = m; return m; });
+A.c[key] = { at: Date.now(), L, live: L.some(m => m.state === 'in' || (m.state === 'pre' && Date.parse(m.date) < Date.now() + 10 * 60e3)) }; A.err = 0; } catch (e) { A.err = 1; } A.busy = ''; if (window._am.d === d) window.amPaint(key);
+};
+window.amPaint = function() {
+const A = window._am, box = document.getElementById('amL'); if (!box) return; const E = window.mcE, at = (d) => new Date(Date.now() + d * 86400e3), day = at(A.d), key = `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, '0')}${String(day.getDate()).padStart(2, '0')}`, c = A.c[key];
+const D = document.getElementById('amDays'), dh = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(d => `<button class="${d === A.d ? 'on' : ''}" onclick="window.amGo(${d})">${d === 0 ? 'Today' : d === -1 ? 'Yesterday' : d === 1 ? 'Tomorrow' : at(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</button>`).join(''); if (D._h !== dh) { D._h = dh; D.innerHTML = dh; }
+const all = (c || { L: [] }).L, live = all.filter(m => m.state === 'in').length, F = document.getElementById('amF'); F.innerHTML = [['all', `All ${all.length || ''}`], ['live', `🔴 Live ${live}`], ['fav', '★ Following']].map(([k, n]) => `<button onclick="window._am.f='${k}'; window.amPaint()" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold ${A.f === k ? 'bg-white text-slate-950' : 'bg-gg-900 text-gray-300 border border-cyan-500/20'}">${n}</button>`).join('');
+if (!c) { if (A.err) box.innerHTML = window.mcNone('Couldn\'t load the matches. Check your connection.'); return; }
+const L = A.f === 'live' ? all.filter(m => m.state === 'in') : A.f === 'fav' ? all.filter(m => window.followedMatches.has(m.id)) : all, G = {}; L.forEach(m => (G[m.grp] = G[m.grp] || []).push(m));
+const rk = (n) => { if (/women|féminine|première ligue|u-?\d\d|reina/i.test(n)) return 60; const i = window.AM_TOP.findIndex(r => r.test(n)); return i < 0 ? 50 : i; }, row = (t, m, w) => `<div class="${w ? 'w' : ''}">${window.mcLogo(t)}<span>${E(t.name || t.abbr)}</span><b>${m.state === 'pre' || m.off ? '' : E(t.score ?? '')}</b></div>`;
+const h = Object.keys(G).sort((a, b) => rk(a) - rk(b) || a.localeCompare(b)).map(g => `<div class="am-l">${E(g)}<span>${G[g].length}</span></div>` + G[g].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).map(m => `<div class="mc-g" role="button" onclick="window.closePanel(); window.openLounge('${E(m.id)}')"><span class="d ${m.state === 'in' ? 'on' : ''}">${m.off ? 'Off' : m.state === 'in' ? E(m.detail === 'HT' ? 'HT' : m.clock) : m.state === 'post' ? (/pen/i.test(m.detail) ? 'FT pens' : 'FT') : new Date(m.date).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</span><div class="c">${row(m.home, m, m.state !== 'pre' && +m.home.score > +m.away.score)}${row(m.away, m, m.state !== 'pre' && +m.away.score > +m.home.score)}</div><button class="am-s ${window.followedMatches.has(m.id) ? 'on' : ''}" aria-label="Follow match" onclick="window.toggleFollowMatch('${E(m.id)}', event); window.amPaint()">${window.followedMatches.has(m.id) ? '★' : '☆'}</button></div>`).join('')).join('') || window.mcNone(A.f === 'live' ? 'No match is being played right now.' : A.f === 'fav' ? 'Tap ☆ on a match to follow it.' : 'No matches on this day.');
+if (box._h !== h) { box._h = h; box.innerHTML = h; }
+};
+setInterval(() => { if (document.visibilityState === 'visible' && document.getElementById('amL') && window.navIsOpen && window.navIsOpen('sgPanel')) window.amLoad(); }, 30000);
+(function amBtn() { const b = document.getElementById('fbTablesBtn'); if (b && !document.getElementById('amBtn')) b.insertAdjacentHTML('beforebegin', '<button id="amBtn" onclick="window.openAllMatches()" class="px-3 py-1.5 rounded-full text-[11px] font-black text-slate-950 bg-cyan-400 mr-1.5">All matches</button>'); const u = document.getElementById('liveMatchesUpdated'); if (u) u.style.display = 'none'; const p = b && b.parentElement; if (p && p.firstElementChild) p.firstElementChild.style.marginRight = 'auto'; })();
